@@ -1,0 +1,9 @@
+# Preserve verbatim license/notice whitespace.
+LICENSE.txt -whitespace
+
+# Binary media and soundtrack files.
+*.png binary
+*.jpg binary
+*.ico binary
+*.mp4 binary
+*.mid binary

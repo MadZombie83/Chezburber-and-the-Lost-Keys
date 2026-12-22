@@ -1,0 +1,139 @@
+# Chezburber and the Lost Keys — Help (12.0.0)
+
+This is the Help for the **12.0.0** source and desktop app. See [README](README.md) for development and test commands.
+
+## Start and controls
+
+Build the standalone game with `python3 build.py`, then open `LostKeys.html` in a modern browser. It runs offline and needs no account or server.
+
+The desktop app starts full screen. `F11` toggles full screen and remembers the choice; `Ctrl+Q` quits. All other keys go to the game. On the title page, click **Play now** to continue the next route, **Typing tutorial** for typing school, **Watch video** for the posture film, **Explore** for Keycap Kingdom, or use **Players**, **Options** and **About**. The Esc pause menu has **Main menu** and **Exit game**.
+
+Read the text across the top of the screen. The gold block is the next keystroke; press Space when the gold highlight is blank. Each correct keystroke moves the runner one tile. At five characters per word, the scrolling rate is WPM / 12 tiles per second. Four tiles of initial lead give eight seconds at 6 WPM. Incorrect taps cost time and accuracy. On-screen keys and touch input are aids; a physical keyboard is required.
+
+## Typing school and Today's practice
+
+The 21 lessons are grouped into six stages on US QWERTY:
+
+| Stage | Lessons | Focus |
+| --- | --- | --- |
+| Beginner | 3 | Posture, home row and finger placement |
+| Apprentice | 4 | Upper and lower rows |
+| Explorer | 4 | Complete words and sentences |
+| Adventurer | 4 | Capitals, punctuation and numbers |
+| Architect | 3 | Longer paragraphs (use Builder's Workshop for timed paragraphs) |
+| Master | 3 | Advanced passages and endurance |
+
+Open **Lessons → Practice with Chezburber** or choose Practice from typing school. Each lesson earns a star at 90% accuracy or better. The first twelve lessons keep their original order and names, so older stars stay valid.
+
+**Today's practice** is the daily session. It has three parts: a warm-up on weak keys and pairs, the next stage lesson and a review passage from an earlier stage that uses current weak keys. Start it from **Continue**, **Play now** on the title page, the first item in the Practice menu, or **Start Today's practice** on the Rewards daily challenge card. A short dialog opens between parts. The lesson part earns stars and saves the next lesson.
+
+**Personal practice** chooses up to three keys and two letter pairs from recent errors and slow responses. It stays untimed and mixes easy successes with new words and sentences.
+
+A key is **mastered** after three separate days with at least six attempts and 90% accuracy or better each day, while it is not weak now. **Under review** lists current weak keys and the letters of weak pairs. A mastered key returns to review if it becomes weak. Mastery is saved per player in `tutor.1` and included in Export/Import.
+
+## Reports, certificates and Parent dashboard
+
+Open **Lessons → Progress report** for the active player, or **Lessons → Parent dashboard** to compare every player on the device. The dashboard lists stars, routes, active practice time, accuracy, last practice date, mastered and under review keys and the recommended next lesson. Select a player to open a report; a report for another player is read only.
+
+A report shows stage progress, accuracy by expected key on a keyboard-shaped heatmap, dated WPM and accuracy charts, recent and partial results, average response intervals for focus keys and estimated active time. Pauses and intervals over 15 seconds are excluded from active time. Short samples can vary greatly. The game cannot sense which finger was used.
+
+After earning all twelve core stars, use **Print certificate**. When a whole stage is complete, the report also offers **Print &lt;Stage&gt; certificate**. In the desktop app a certificate opens in a preview with **Print…**, **Save as PDF…** and **Close**. In a normal browser tab, Print certificate opens the browser print dialog. New statistics start when this version is first played; existing achievements are preserved.
+
+## Parent PIN and Classroom edition
+
+The first time you open **Parent dashboard** or **Delete player or saved data**, the game asks you to create a parent or teacher PIN (4 to 8 digits). The PIN is stored as a salted hash in `lostkeys.parent.pin.1`; the plain PIN is never saved. Five wrong tries lock entry for 20 seconds. Wrong tries and the lockout persist across page reloads. A successful unlock clears the lockout. If the PIN or lock record is damaged, protected screens stay closed and explain how to reset by clearing site data.
+
+The PIN protects Parent dashboard, reports for another player (read only), **Delete player or saved data**, resetting Player 1 and **Erase everything**. Erase everything keeps the PIN and Classroom edition setting. Unlocked owner access lasts 5 minutes.
+
+**Adult controls** in title Options stays behind the PIN. It opens the Parent dashboard or delete list without asking again and switches **Classroom edition** on or off. Classroom edition is off by default and is saved in `lostkeys.classroom.1`.
+
+When Classroom edition is on, student-facing Options, Players, Lessons map and Practice menu entries hide **Parent dashboard** and **Delete player or saved data**. Direct calls to those functions still ask for the PIN. The toggle and Classroom text stay behind the PIN. This is the local device boundary only; a hosted classroom edition with teacher accounts and a class server is not included.
+
+## Adventure
+
+Choose **Adventure** from typing school. Read dialogue with Next or Enter, or jump to play with **Skip scene**. The road moves during the run, including during fights. Each gold key advances the runner, and during fights it also hits the enemy. Missing or taking too long can cost ground. A clean fight temporarily stops the road. Jumps and lifts follow typing automatically. Defeat the three shields on The Last Key and recover all six keys for the group ending.
+
+## Builder's Workshop
+
+Select **Build** or **Lessons → Builder's Workshop**. Choose a project and a displayed time and speed. Each countdown uses the whole seconds available at its target WPM, rounded down so the deadline is visible from the start. The first attempted character starts the clock. Match the case, punctuation and spaces; use Shift for each capital (on the on-screen keyboard, tap Shift first). Mistakes affect accuracy and time, but never remove blocks. Pause with Esc.
+
+A timed result uses five correct characters per word. The clock stops on completion or expiration. Finish the entire paragraph before time runs out and meet the displayed WPM target. Speed is checked before rounding. Missing either goal ends the attempt without unlocking the model; retry or choose a longer time. Existing unlocks are preserved. Open Build, choose a completed project and select **View completed build** to see it again. Partial attempts stay in memory only.
+
+## Keycap Kingdom
+
+Open **Kingdom** in the lower controls, or select **Lessons → Keycap Kingdom**. The game pauses while you explore. Select an island with a tap or arrow keys, then choose **Visit** or press Enter on the map. Select a locked island to see which lesson restores it. Exiting the map returns to the previous activity. Starting a different lesson replaces the current attempt.
+
+The six routes, three paragraph projects and full typing school each add one landmark. Existing campaign scores and completed projects count if the browser can read them. The personal plot starts with 40 blocks, plus 10 per restored landmark and 1 for every 5 correct keys typed in this edition.
+
+Choose **My plot → Build here**. Select a color and tap the top surface of a square or stack. Turn the plot to reach hidden squares. The keyboard alternative uses arrows, Space or Enter to place, and Delete or Backspace to reclaim. Choose the Remove tool to reclaim with taps. **Undo** reverses the last edit from this session. The plot is 9 × 9 and each stack can reach 10 blocks. The plot, letter count and school award are stored in `lostkeys.kingdom.1`.
+
+Completed Pine Hollow Cabin, Beacon Bay and Cloudkeep Castle detail views show **Enter cabin / Enter bay / Enter castle**. Inside, arrow keys choose hotspots and Enter acts; taps work on hotspots. **Exit to island** returns to the island detail view. A workbench offers a short typing task while keys are kept separate from navigation; Esc stops the task. First completion records a stable claim ID; repeats pay nothing extra. Interior treasure chests award the three interior treasures once each.
+
+## Crew and companions
+
+Chezburber, Kernel Stix and Nuggy are available at the start. Each of the six routes unlocks its own companion. Select any portrait in **Crew** to inspect its ability and unlock condition. All abilities trigger automatically. Progress and selected runner use browser storage.
+
+| Companion | Route | Power |
+| --- | --- | --- |
+| Rivet | Gearworks | Repairs two tiles once per run |
+| Tumble | Tumbling Dunes | Gains a tile on alternating hands |
+| Wisp | Lantern Peak | Briefly slows scrolling after an error |
+| Bramble | Rootlight Grove | Pauses scrolling every eight keys |
+| Zella | Tidepool Port | Gains two tiles on Space |
+| Professor Clack | The Last Key | Pauses scrolling halfway through |
+
+## Rewards, wardrobe and seasons
+
+Open **Rewards** for the daily challenge, hidden treasure clues, season and reduced-motion controls. The daily target scales with progress: 30, 70 or 120 correct keys. Retries are allowed, and the reward is recorded once per player per date. Missed days cost nothing.
+
+Nine hidden treasures are tied to first key, a clean boss, a punctuation lesson star, a 100% scrolling run, Pine Hollow Cabin, twelve stars and the three interior discoveries. Repeats are harmless.
+
+Choose a wardrobe item in Crew: None, Scarf, Hat or Backpack. Previews update all nine runner portraits; accessories do not change abilities or IDs. Seasonal scenery (Year-round, Winter, Spring, Summer, Autumn) is decorative only. Reduced-motion option is saved with rewards.
+
+## Posture and hands
+
+Choose **Posture & hands** in typing school or **Lessons → Posture & hand placement**. The 63-second film includes written cues, chapter selection, replay, captions/transcript and an optional Narration button. **Return to game** preserves the current attempt; **Start typing school** starts fresh at F and J. The game cannot check a child's posture. Adjust the setup for the child's comfort. The educational guidance follows OSHA computer workstation advice.
+
+## Players, export and import
+
+Select **Players** under the game logo. Rename Player 1 to keep existing progress. Choose **Add player**, enter a nickname, then select the new player. After a second player exists, the game offers a chooser on startup; the check mark shows the current player. Changing players ends an unfinished attempt.
+
+Use **Export player** to save the selected player's progress as versioned JSON (`format: lostkeys-player`, version 1). Use **Import player** to load one. Import preview shows nickname, routes, stars and builds; duplicate names ask for a distinct nickname. Import validates before writing, creates a fresh player ID, verifies every record and rolls back only the new records on failure. Parent PIN and Classroom edition settings are not exported.
+
+Each profile remembers its runner, route scores, unlocks, finished projects, workshop scores, typing school completion, kingdom, hand guide setting, pace, music volume, voice settings and rewards. Profiles are local. Keep the same browser, origin and file path to keep access. Clearing site data removes profiles.
+
+## Sound and voices
+
+Use the music note in the header to adjust soundtrack volume or toggle typing sounds separately. Music begins on first interaction and pauses in menus. The title screen, each route and the classroom have original looping tunes; success and retry cues play once. Levels still move at the selected typing pace regardless of music tempo.
+
+`Soundtrack/` holds ten standard type-0 General MIDI files. The browser generates those bytes from the score in `midi.js`, decodes them locally and plays them with a small FM synth. Optional narration and character voices use device-local speech only (local English voices); there are no network audio requests or recorded voice files. Voices stay silent when muted, when no local voice exists or when speech is unsupported. Voice volume and mute are per player in `voice.1`.
+
+## Desktop app and print/PDF
+
+`desktop` wraps the same standalone game in an Electron window with its own icon, full-screen start, window memory and a local save folder. From the game root, build and run:
+
+```sh
+python3 build.py
+cd desktop
+npm install
+npm start
+```
+
+Build packages with `bash Build-Packages.sh --target all` from the game root, or `npm run dist`, `npm run dist:win`, `npm run dist:all` in `desktop`. Output goes to `desktop/dist/`.
+
+The app starts full screen. `F11` toggles full screen, `Ctrl+Q` quits and **Exit game** in Esc pause menus quits through the preload bridge. The window cancels network requests and blocks new windows. Desktop saves live in the app's own profile folder, separate from browser saves. The **Print…** button in a certificate opens the system print dialog; **Save as PDF…** saves a one-page A4 PDF through a save dialog; **Close** or Esc returns to the report. One dialog is open at a time.
+
+## Saves and backups
+
+Browser saves use local browser storage. Desktop saves use the Electron profile folder. Changing browsers, origins or file paths can make existing saves unavailable. Use **Export player** for anything you want to keep, including before clearing browser site data or resetting a PIN. Keep player export files private; they contain learning progress and nicknames, not the parent PIN.
+
+The parent PIN and Classroom setting survive erasing all players and saved data. Clearing browser site data removes everything for that origin and resets the PIN. Erase everything in the game keeps the PIN and Classroom setting.
+
+## Platform limits
+
+- Linux desktop unpacked app and AppImage are tested under Xvfb with isolated profiles.
+- The Windows x64 zip is built from the same sources but has not been run on a real Windows computer.
+- Chrome file:// play was tested on Linux; a physical Chromebook was not available.
+- Touch-only devices are not a target platform. A physical keyboard is required.
+- Only the local Classroom edition boundary exists; there is no hosted teacher account system or class server.
+- The game is educational entertainment and cannot sense actual finger use or posture.

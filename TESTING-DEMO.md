@@ -1,0 +1,47 @@
+# Chezburber and the Lost Keys demo and testing
+
+There is no hosted public demo right now. The game runs locally and offline.
+
+## Try the game
+
+Build the standalone game with `python3 build.py`, then open `LostKeys.html` in a modern browser. For the desktop window, see [desktop/README.md](desktop/README.md).
+
+The game uses browser storage for profiles and saves. Use fictional nicknames and do not enter real personal information. To reset local browser state, clear the site data for the file or local origin after exporting anything you want to keep. Desktop saves live in the app's own profile folder, separate from the browser.
+
+## Automated checks
+
+Run these from the game root:
+
+```sh
+python3 build.py
+node check.cjs
+node lock-check.cjs
+node stress.cjs
+node audio-check.cjs
+node export.cjs
+node desktop/pdf-check.cjs
+node layout-check.cjs
+node browser-check.cjs
+node desktop/app-check.cjs
+```
+
+`browser-check.cjs` needs Node 22+ and Chrome or Chromium. `desktop/app-check.cjs` checks the packaged Linux build and uses `xvfb-run` when no display is set. These checks use throwaway profiles and `XDG_CONFIG_HOME`; they must not touch the real `~/.config/Chezburber` profile.
+
+## What is checked
+
+- Core rules, lessons, saves, profiles, rewards, kingdom, workshop and Today's practice.
+- Parent PIN setup, salted storage, persistent lockout, token expiry, PIN gates and Classroom edition blocks.
+- Corrupt saves, blocked storage, many players, import fuzz and long sessions.
+- MIDI and sound playback state, plus desktop PDF/print bridge handlers.
+- 320 daily-reward layout cases.
+- Real headless Chrome checks at seven window sizes, PIN and Classroom flows, keyboard practice, certificate preview, offline behavior and a long stress run.
+- Packaged Linux app and AppImage under Xvfb.
+
+## What is not checked
+
+- A real Windows computer. The Windows zip is built but not run on Windows.
+- A physical Chromebook. Chrome file:// play was tested on Linux.
+- A real printed page, touch hardware or a hosted Classroom Edition.
+- Real screen-reader acceptance. Voice narration uses optional local device speech and stays silent when no local voice exists.
+
+Screenshots in [SCREENSHOTS.md](SCREENSHOTS.md) use sample or test data. No private saves or real player information are used.

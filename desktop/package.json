@@ -1,0 +1,52 @@
+{
+  "name": "chezburber-lost-keys",
+  "productName": "Chezburber and the Lost Keys",
+  "version": "12.0.0",
+  "description": "Chezburber and the Lost Keys, a typing adventure game.",
+  "main": "main.js",
+  "private": true,
+  "author": "Chezburber Studios",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --linux AppImage dir",
+    "dist:win": "electron-builder --win zip",
+    "dist:all": "electron-builder --linux AppImage dir --win zip"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.chezburber.lostkeys",
+    "productName": "Chezburber and the Lost Keys",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "dir"
+      ],
+      "category": "Game",
+      "executableName": "chezburber",
+      "icon": "assets/icon.png",
+      "syncDesktopName": true
+    },
+    "win": {
+      "target": [
+        "zip"
+      ],
+      "icon": "assets/LostKeys.ico",
+      "artifactName": "Chezburber-and-the-Lost-Keys-${version}-win-${arch}.${ext}"
+    }
+  },
+  "desktopName": "chezburber.desktop"
+}

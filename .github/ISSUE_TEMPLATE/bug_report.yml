@@ -1,0 +1,48 @@
+name: Bug report
+description: Report a reproducible Chezburber and the Lost Keys problem without sharing private player data.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "For setup questions, use Discussions. For security problems, see SECURITY.md. Never include passwords, tokens, parent PINs, private player names, export files, save data, backups or complete logs."
+  - type: input
+    id: version
+    attributes:
+      label: Game version and edition
+      placeholder: 12.0.0 standalone HTML, Linux desktop app/AppImage, Windows zip or Chrome on Chromebook
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Device, operating system and browser
+      placeholder: Windows 11 Chrome, Ubuntu desktop AppImage, or ChromeOS Chrome with local LostKeys.html
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Explain the steps using fictional player names and saves where possible.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What actually happens?
+      description: Include only a short, redacted error message or screenshot if useful.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I checked my report and attachments for passwords, tokens, PINs, private names, save files, player export files and personal data.
+          required: true

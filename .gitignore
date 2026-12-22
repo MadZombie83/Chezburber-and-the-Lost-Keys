@@ -1,0 +1,29 @@
+# Runtime, personal saves, local packages and credentials
+desktop/node_modules/
+desktop/dist/
+release/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite*
+*.log
+*.zip
+
+# Generated standalone builds
+/LostKeys.html
+/desktop/app/LostKeys.html
+
+# Local test captures, reference handoff and working notes
+/screenshots/
+/BUFFY-HANDOFF.md
+/START-HERE-BUFFY.md
+/STATUS.md
+/LostKeys-Title-Handoff.md
+/LostKeys-menu.html
+/LostKeys-Classroom-Buffy/
+/.cloud-attachments/
+/.freebuff/

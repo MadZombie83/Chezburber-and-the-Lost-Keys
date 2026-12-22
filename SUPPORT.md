@@ -1,0 +1,45 @@
+# Chezburber and the Lost Keys support
+
+Chezburber and the Lost Keys is a free source-available game from Chezburber Studios. Support is provided as available; there is no guaranteed response time.
+
+## Get started
+
+1. Build the standalone game from source with `python3 build.py`, then open `LostKeys.html` in a modern browser.
+2. For the desktop window, follow [desktop/README.md](desktop/README.md): run `python3 build.py` in the game root, then run `npm install` and `npm start` in `desktop`.
+3. Read [LostKeys-Help-12.0.0.md](LostKeys-Help-12.0.0.md) for controls, lessons, profiles, Parent PIN and Classroom edition, and save handling.
+4. Before changing browsers, devices or desktop profiles, use **Players → Export player** for a backup. Keep the exported file private.
+
+The game runs offline. It does not need an account, server and network connection. There is no hosted public demo or hosted classroom server.
+
+## Ask a question
+
+Use [GitHub Discussions](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/discussions) for setup, controls, accessibility and testing feedback. Mention the game version, operating system, browser or desktop edition and what you are trying to do. A GitHub account is needed to post.
+
+If you cannot use GitHub, email **chezburbermerch@gmail.com**. Do not email parent PINs, exported player files, full saves or personal player records.
+
+## Report a bug
+
+1. Check [existing issues](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/issues) for the same problem.
+2. Choose [Bug report](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/issues/new/choose).
+3. Describe the steps, expected result and actual result. Include the version and device or operating system.
+4. Share only a short, redacted error excerpt or screenshot. Check screenshots for player names, parent PIN dialogs and private information before posting.
+
+Never post passwords, tokens, parent PINs, pairing codes, player names, saved data, exported player JSON files, backups or complete logs. Public posts can be copied even after deletion. Keep your original saves private; a maintainer can ask for a safe excerpt if needed.
+
+Suspected security problems should be [reported privately](SECURITY.md), not as public issues.
+
+## Parent PIN and local data
+
+The parent PIN protects the Parent dashboard, cross-player reports, data deletion and Adult controls. Five wrong tries lock entry for 20 seconds, and the lockout survives reloads. If the PIN record is damaged, protected screens stay closed. Clearing browser site data resets the PIN, but also erases local saves and profiles; keep an Export player file first.
+
+Classroom edition is a local device boundary. It hides Parent dashboard and Delete entries from student screens, but it is not a hosted classroom service with teacher accounts, rosters or a class server. Anyone with access to the same browser or desktop profile can use the local save data unless it is exported and removed.
+
+## Platform and testing limits
+
+- **Linux desktop:** unpacked app and AppImage are checked under Xvfb with isolated test profiles.
+- **Windows desktop:** the Windows zip is built from the same Electron sources but has not been run on a real Windows computer. Test it on Windows before release.
+- **Chromebooks:** Chrome opened `LostKeys.html` from local storage in tests; a physical Chromebook was not available.
+- **Keyboard:** a physical keyboard is required. Touch-only devices are not a target platform.
+- **Classroom:** only the local boundary is included. A hosted Classroom Edition is not built.
+
+See [TESTING-DEMO.md](TESTING-DEMO.md) for test and demo details.

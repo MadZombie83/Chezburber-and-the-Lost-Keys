@@ -1,0 +1,75 @@
+Chezburber and the Lost Keys Source-Available Proprietary License, version 1.0
+Copyright (c) 2026 Chezburber Studios. All rights reserved except as granted below.
+
+1. Scope
+This license covers Lost Keys-original code and materials supplied by Chezburber
+Studios for this project, including the standalone game, desktop wrapper and source
+files. It is not an open-source license. Separately supplied artwork, icons, titles,
+sounds or other content, third-party components, player data and third-party
+trademarks are excluded and remain under their own terms; this license claims no
+ownership of supplied reference or third-party material.
+
+2. Free personal, household and classroom play
+You may download, build, run, play and back up official Lost Keys releases without
+a software license fee. This includes personal, household, school, nonprofit and
+internal organizational use, and use by a teacher on devices in their own classroom.
+This permission does not require buying an optional companion application.
+
+3. Optional paid editions
+An official paid edition or companion is licensed to its purchaser through the
+authorized store and its applicable purchase terms. This license does not grant
+free rights to bypass that purchase, redistribute the paid edition or supply a
+substitute paid build to others. The standalone browser game does not require a
+paid application.
+
+4. Source inspection and private builds
+You may read and study lawfully obtained Lost Keys source and build or modify it
+for your own use allowed by section 2. You may keep private backups and share
+access with your authorized technical helpers solely for that use. You may perform
+security research subject to applicable law and responsibly report findings. No
+disclosure restriction applies to third-party license rights.
+
+5. Reserved rights
+Except where separately permitted by Chezburber Studios in writing, you may not
+sell, sublicense, rebrand, publicly distribute or distribute modified versions of
+Lost Keys-original code or binaries, or use them to offer a paid hosting or service
+bureau product to unrelated customers. Charging ordinary class, club or library
+fees that include use of the game for your own group does not by itself make it such
+a service. You may link to official downloads. Platform-provided source viewing and
+forks required by the source host's terms are permitted for inspection; they do not
+independently grant broader distribution or commercialization rights.
+
+6. Ownership and notices
+Ownership is not transferred. Keep applicable copyright and license notices.
+No trademark license is granted beyond identifying unmodified official software.
+Your own player names, local save data and locally created content remain yours.
+Installing the game does not grant Chezburber Studios rights to publish your local
+data or school records.
+
+7. Third-party rights take precedence for their components
+Nothing in this license limits rights granted by a third-party license, including
+rights to copy, modify, redistribute or obtain a covered component's source.
+Electron, Chromium and other bundled components remain under their own licenses,
+which are included with packaged desktop builds. Artwork, icons, music or reference
+materials supplied by others remain under their own terms. Chezburber Studios claims
+no ownership of third-party or supplied reference material. No ownership of
+player-created or school records is claimed.
+
+8. No warranty; limitation of liability
+To the extent permitted by applicable law, the software is provided "AS IS",
+without warranties of merchantability, fitness for a particular purpose or
+noninfringement. To that extent, Chezburber Studios is not liable for indirect,
+incidental, consequential or special damages, or loss of data or profits arising
+from use of the software. This does not exclude non-waivable consumer rights or
+liability that cannot lawfully be excluded. You are responsible for backups and
+operation of your own devices. The game is educational entertainment and does not
+guarantee learning outcomes.
+
+9. Termination and retained rights
+Permission ends for a material breach not corrected within 30 days after written
+notice. Stop the unauthorized use or distribution. This does not terminate rights
+under a third-party license or require deletion of your own local data.
+
+10. Questions and separate permissions
+Public contact: chezburbermerch@gmail.com (Chezburber Studios).
+Any broader permission requires a separate written agreement from the rights holder.
