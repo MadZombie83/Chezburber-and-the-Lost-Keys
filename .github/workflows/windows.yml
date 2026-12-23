@@ -193,7 +193,7 @@ jobs:
           Write-Host 'STEP 3/8: Check installed files, shortcuts and the packaged app.'
           $exe = Join-Path $msiInstall 'Chezburber and the Lost Keys.exe'
           if (-not (Test-Path $exe)) { throw 'The MSI game exe was not found.' }
-          if (-not (Test-Path $desktopLink)) { throw "MSI desktop shortcut missing: $msiInstall" }
+          if (-not (Test-Path $desktopLink)) { throw "MSI desktop shortcut missing: $desktopLink" }
           if (-not (Test-Path $startLink)) { throw "MSI Start menu shortcut missing: $startLink" }
           $appExit = Invoke-TimedCommand -Name 'MSI app check' -FilePath $node -ArgumentList @('desktop/app-check.cjs', "`"$exe`"") -TimeoutSeconds $appCheckTimeoutSeconds
           if ($appExit -ne 0) { throw "The MSI app check exited with code $appExit." }
