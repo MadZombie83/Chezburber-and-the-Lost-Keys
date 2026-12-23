@@ -15,7 +15,7 @@ for pattern in '*-win-x64-setup.exe' '*-win-x64.msi' '*-win-x64.zip' '*-linux-x8
   fi
 done
 shopt -u nullglob
-find . -maxdepth 1 -type f -printf '%f\n' | sort | while IFS= read -r file; do
+find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -printf '%f\n' | sort | while IFS= read -r file; do
   sha256sum "$file"
 done > SHA256SUMS.txt
 cat SHA256SUMS.txt
