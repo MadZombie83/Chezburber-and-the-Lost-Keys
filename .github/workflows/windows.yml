@@ -114,14 +114,14 @@ jobs:
           $desktopLink = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Chezburber and the Lost Keys.lnk'
           $startLink = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Chezburber and the Lost Keys.lnk'
           $installLog = Join-Path $logDir 'msi-install.log'
-          $p = Start-Process msiexec.exe -ArgumentList @('/i', $msiCopy, '/qn', '/norestart', "INSTALLDIR=$msiInstall", '/l*v', $installLog) -Wait -PassThru
+          $p = Start-Process msiexec.exe -ArgumentList @('/i', $msiCopy, '/qn', '/norestart', "APPLICATIONFOLDER=$msiInstall", '/l*v', $installLog) -Wait -PassThru
           if ($p.ExitCode -ne 0) {
             Get-Content -LiteralPath $installLog -Tail 60
             throw "The MSI install exited with code $($p.ExitCode)."
           }
           $exe = Join-Path $msiInstall 'Chezburber and the Lost Keys.exe'
           if (-not (Test-Path $exe)) { throw 'The MSI game exe was not found.' }
-          if (-not (Test-Path $desktopLink)) { throw "MSI desktop shortcut missing: $desktopLink" }
+          if (-not (Test-Path $desktopLink)) { throw "MSI desktop shortcut missing: $msiInstall" }
           if (-not (Test-Path $startLink)) { throw "MSI Start menu shortcut missing: $startLink" }
           node desktop/app-check.cjs $exe
           $saveDir = Join-Path $env:APPDATA 'Chezburber'
@@ -149,7 +149,7 @@ jobs:
           $blocker = Join-Path $rollbackDir 'locales'
           Set-Content -LiteralPath $blocker -Value 'blocker' -Encoding ascii
           $rollbackLog = Join-Path $logDir 'msi-rollback.log'
-          $f = Start-Process msiexec.exe -ArgumentList @('/i', $msiCopy, '/qn', '/norestart', "INSTALLDIR=$rollbackDir", '/l*v', $rollbackLog) -Wait -PassThru
+          $f = Start-Process msiexec.exe -ArgumentList @('/i', $msiCopy, '/qn', '/norestart', "APPLICATIONFOLDER=$rollbackDir", '/l*v', $rollbackLog) -Wait -PassThru
           if ($f.ExitCode -eq 0) { throw 'The MSI rollback test install unexpectedly succeeded.' }
           if (-not (Test-Path $blocker)) { throw 'The MSI rollback test blocker file was removed.' }
           if (Test-Path (Join-Path $rollbackDir 'Chezburber and the Lost Keys.exe')) { throw 'The failed MSI install left the game exe behind.' }
