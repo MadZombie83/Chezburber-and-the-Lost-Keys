@@ -1,10 +1,10 @@
-name: Windows package checks
+name: Desktop package checks
 
 on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: 'Publish the tested Windows packages to GitHub release 12.5.0 (run from main)'
+        description: 'Publish the tested desktop packages to GitHub release 12.5.0 (run from main)'
         required: false
         type: boolean
         default: false
@@ -73,18 +73,6 @@ jobs:
         working-directory: desktop
         shell: pwsh
         run: Get-ChildItem dist -File | Where-Object { $_.Name -match 'win-x64' } | Select-Object Name, Length
-      - name: Write SHA-256 checksums
-        if: matrix.os == 'windows-2022'
-        working-directory: desktop/dist
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $files = @(Get-Item '*-win-x64-setup.exe', '*-win-x64.msi', '*-win-x64.zip')
-          $lines = foreach ($file in $files) {
-            '{0}  {1}' -f (Get-FileHash -Algorithm SHA256 -LiteralPath $file.FullName).Hash.ToLowerInvariant(), $file.Name
-          }
-          $lines | Set-Content -LiteralPath 'SHA256SUMS.txt' -Encoding ascii
-          Get-Content -LiteralPath 'SHA256SUMS.txt'
       - name: Check the portable zip
         shell: pwsh
         run: |
@@ -99,255 +87,20 @@ jobs:
       - name: Install, check rollback and uninstall the MSI
         timeout-minutes: 10
         shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $commandTimeoutSeconds = 180
-          $appCheckTimeoutSeconds = 180
-
-          function Show-LogTail {
-            param([string]$Path, [int]$Lines = 60)
-            if ($Path -and (Test-Path -LiteralPath $Path)) {
-              Write-Host "--- Last $Lines lines of $Path ---"
-              Get-Content -LiteralPath $Path -Tail $Lines -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_ }
-              Write-Host '--- End of log ---'
-            }
-          }
-
-          function Invoke-TimedCommand {
-            param(
-              [Parameter(Mandatory = $true)][string]$Name,
-              [Parameter(Mandatory = $true)][string]$FilePath,
-              [Parameter(Mandatory = $true)][string[]]$ArgumentList,
-              [Parameter(Mandatory = $true)][int]$TimeoutSeconds,
-              [string]$LogPath = ''
-            )
-            $safeName = ($Name -replace '[^A-Za-z0-9.-]', '-')
-            $stdoutPath = Join-Path $logDir "$safeName.stdout.log"
-            $stderrPath = Join-Path $logDir "$safeName.stderr.log"
-            Remove-Item -LiteralPath $stdoutPath, $stderrPath -Force -ErrorAction SilentlyContinue
-            Write-Host ("START: {0} at {1:HH:mm:ss} (timeout {2}s)" -f $Name, (Get-Date), $TimeoutSeconds)
-            $clock = [System.Diagnostics.Stopwatch]::StartNew()
-            $process = Start-Process -FilePath $FilePath -ArgumentList $ArgumentList -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath -PassThru
-            $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
-            $lastReport = [DateTime]::UtcNow
-            while (-not $process.HasExited) {
-              if ([DateTime]::UtcNow -ge $deadline) {
-                Write-Host ("TIMEOUT: {0} still running after {1:n1}s. Stopping process {2}." -f $Name, $clock.Elapsed.TotalSeconds, $process.Id)
-                $killer = Start-Process -FilePath "$env:SystemRoot\System32\taskkill.exe" -ArgumentList @('/PID', $process.Id, '/T', '/F') -RedirectStandardOutput (Join-Path $logDir "$safeName.taskkill.out.log") -RedirectStandardError (Join-Path $logDir "$safeName.taskkill.err.log") -PassThru
-                $killDeadline = [DateTime]::UtcNow.AddSeconds(10)
-                while (-not $killer.HasExited -and [DateTime]::UtcNow -lt $killDeadline) {
-                  Start-Sleep -Milliseconds 200
-                }
-                if (-not $killer.HasExited) { Write-Host "WARN: taskkill is still running for $Name." }
-                Show-LogTail -Path $stdoutPath -Lines 80
-                Show-LogTail -Path $stderrPath -Lines 80
-                Show-LogTail -Path $LogPath -Lines 80
-                throw "$Name timed out after $TimeoutSeconds seconds."
-              }
-              if (([DateTime]::UtcNow - $lastReport).TotalSeconds -ge 15) {
-                Write-Host ("WAIT: {0} still running after {1:n1}s" -f $Name, $clock.Elapsed.TotalSeconds)
-                $lastReport = [DateTime]::UtcNow
-              }
-              Start-Sleep -Milliseconds 500
-            }
-            $clock.Stop()
-            $process.Refresh()
-            $exitCode = $process.ExitCode
-            Write-Host ("DONE: {0} exit={1} elapsed={2:n1}s" -f $Name, $exitCode, $clock.Elapsed.TotalSeconds)
-            Show-LogTail -Path $stdoutPath -Lines 40
-            if ($exitCode -ne 0) {
-              Show-LogTail -Path $stderrPath -Lines 60
-              Show-LogTail -Path $LogPath -Lines 60
-            }
-            return $exitCode
-          }
-
-          Write-Host 'STEP 1/8: Check the built MSI and prepare test folders.'
-          $msi = Get-ChildItem desktop/dist -Filter '*-win-x64.msi' | Select-Object -First 1
-          if (-not $msi) { throw 'The Windows MSI was not built.' }
-          $msiCopy = Join-Path $env:RUNNER_TEMP 'lk-12.5.0-win-x64.msi'
-          Copy-Item -LiteralPath $msi.FullName -Destination $msiCopy -Force
-          $logDir = Join-Path $env:RUNNER_TEMP 'lk-msi-logs'
-          New-Item -ItemType Directory -Force -Path $logDir | Out-Null
-          $msiInstall = Join-Path $env:RUNNER_TEMP 'lk-msi-installed'
-          if (Test-Path $msiInstall) { Remove-Item $msiInstall -Recurse -Force }
-          $desktopLink = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Chezburber and the Lost Keys.lnk'
-          $startLink = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Chezburber and the Lost Keys.lnk'
-          $node = (Get-Command node).Source
-          $msiexec = Join-Path $env:SystemRoot 'System32\msiexec.exe'
-
-          Write-Host 'STEP 2/8: Install the MSI silently.'
-          $installLog = Join-Path $logDir 'msi-install.log'
-          $installExit = Invoke-TimedCommand -Name 'MSI silent install' -FilePath $msiexec -ArgumentList @('/i', $msiCopy, '/qn', '/norestart', "APPLICATIONFOLDER=$msiInstall", '/l*v', $installLog) -TimeoutSeconds $commandTimeoutSeconds -LogPath $installLog
-          if ($installExit -ne 0) { throw "The MSI install exited with code $installExit." }
-
-          Write-Host 'STEP 3/8: Check installed files, shortcuts and the packaged app.'
-          $exe = Join-Path $msiInstall 'Chezburber and the Lost Keys.exe'
-          if (-not (Test-Path $exe)) { throw 'The MSI game exe was not found.' }
-          if (-not (Test-Path $desktopLink)) { throw "MSI desktop shortcut missing: $msiInstall" }
-          if (-not (Test-Path $startLink)) { throw "MSI Start menu shortcut missing: $startLink" }
-          $appExit = Invoke-TimedCommand -Name 'MSI app check' -FilePath $node -ArgumentList @('desktop/app-check.cjs', "`"$exe`"") -TimeoutSeconds $appCheckTimeoutSeconds
-          if ($appExit -ne 0) { throw "The MSI app check exited with code $appExit." }
-          $saveDir = Join-Path $env:APPDATA 'Chezburber'
-          $saveMarker = Join-Path $saveDir 'msi-save-check.txt'
-          New-Item -ItemType Directory -Force -Path $saveDir | Out-Null
-          Set-Content -LiteralPath $saveMarker -Value 'keep player saves' -Encoding ascii
-
-          Write-Host 'STEP 4/8: Uninstall the MSI silently.'
-          $uninstallLog = Join-Path $logDir 'msi-uninstall.log'
-          $uninstallExit = Invoke-TimedCommand -Name 'MSI silent uninstall' -FilePath $msiexec -ArgumentList @('/x', $msiCopy, '/qn', '/norestart', '/l*v', $uninstallLog) -TimeoutSeconds $commandTimeoutSeconds -LogPath $uninstallLog
-          if ($uninstallExit -ne 0) { throw "The MSI uninstall exited with code $uninstallExit." }
-
-          Write-Host 'STEP 5/8: Check uninstall cleanup and save retention.'
-          Start-Sleep -Seconds 2
-          if (Test-Path $msiInstall) { throw 'The MSI install folder still exists after uninstall.' }
-          if (Test-Path $desktopLink) { throw 'The MSI desktop shortcut still exists after uninstall.' }
-          if (Test-Path $startLink) { throw 'The MSI Start menu shortcut still exists after uninstall.' }
-          if (-not (Test-Path $saveMarker)) { throw 'The MSI uninstall removed the player save folder.' }
-
-          Write-Host 'STEP 6/8: Run a blocked MSI install to test rollback.'
-          # Failed MSI install rollback: a file blocks the locales directory, so
-          # Windows Installer fails during file copy and rolls the install back.
-          $rollbackDir = Join-Path $env:RUNNER_TEMP 'lk-msi-rollback'
-          if (Test-Path $rollbackDir) { Remove-Item $rollbackDir -Recurse -Force }
-          New-Item -ItemType Directory -Force -Path $rollbackDir | Out-Null
-          $blocker = Join-Path $rollbackDir 'locales'
-          Set-Content -LiteralPath $blocker -Value 'blocker' -Encoding ascii
-          $rollbackLog = Join-Path $logDir 'msi-rollback.log'
-          $rollbackExit = Invoke-TimedCommand -Name 'MSI rollback install' -FilePath $msiexec -ArgumentList @('/i', $msiCopy, '/qn', '/norestart', "APPLICATIONFOLDER=$rollbackDir", '/l*v', $rollbackLog) -TimeoutSeconds $commandTimeoutSeconds -LogPath $rollbackLog
-          if ($rollbackExit -eq 0) { throw 'The MSI rollback test install unexpectedly succeeded.' }
-
-          Write-Host 'STEP 7/8: Check rollback cleanup and the rollback log.'
-          if (-not (Test-Path $blocker)) { throw 'The MSI rollback test blocker file was removed.' }
-          if (Test-Path (Join-Path $rollbackDir 'Chezburber and the Lost Keys.exe')) { throw 'The failed MSI install left the game exe behind.' }
-          if (Test-Path (Join-Path $rollbackDir 'resources')) { throw 'The failed MSI install left the resources folder behind.' }
-          if (Test-Path $desktopLink) { throw 'The failed MSI install left the desktop shortcut behind.' }
-          if (Test-Path $startLink) { throw 'The failed MSI install left the Start menu shortcut behind.' }
-          if (-not (Select-String -LiteralPath $rollbackLog -Pattern 'Rolling back' -Quiet)) {
-            Show-LogTail -Path $rollbackLog -Lines 80
-            throw 'The MSI rollback log does not show a rollback.'
-          }
-
-          Write-Host 'STEP 8/8: Check Add/Remove Programs is clean.'
-          $arp = @()
-          foreach ($root in @(
-            'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
-            'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
-            'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
-          )) {
-            $arp += @(Get-ItemProperty -Path $root -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Chezburber and the Lost Keys*' })
-          }
-          if ($arp.Count -ne 0) {
-            throw "The failed MSI install left Add/Remove Programs entries: $($arp.DisplayName -join ', ')"
-          }
-          Write-Host 'Pass: MSI silent install, shortcuts, app check, uninstall, save marker retention, failed-install rollback and cleanup'
-
-      - name: Build the forced-failure setup for the rollback check
+        run: pwsh -NoProfile -File ./desktop/ci/windows-msi-check.ps1
+      - name: Build the forced-failure setups for the rollback checks
         working-directory: desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
         shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $rollbackInclude = (Resolve-Path 'build/installer.nsh').Path
-          $include = @(
-            '!define LK_TEST_FAIL_INSTALL',
-            ('!include "' + $rollbackInclude + '"')
-          )
-          $include | Set-Content -LiteralPath 'build/rollback-test.nsh' -Encoding ascii
-          npx electron-builder --win nsis --config.nsis.include=rollback-test.nsh --config.directories.output=dist-test
-          if ($LASTEXITCODE -ne 0) { throw "The rollback test setup build failed with exit code $LASTEXITCODE." }
-          Remove-Item -LiteralPath 'build/rollback-test.nsh' -Force
-
+        run: pwsh -NoProfile -File ./ci/windows-test-setups.ps1
       - name: Install, check rollback, reinstall and uninstall the setup
         shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $setup = Get-ChildItem desktop/dist -Filter '*-setup.exe' | Select-Object -First 1
-          if (-not $setup) { throw 'The Windows setup was not built.' }
-          $testSetup = Get-ChildItem desktop/dist-test -Filter '*-setup.exe' | Select-Object -First 1
-          if (-not $testSetup) { throw 'The forced-failure setup was not built.' }
-          $install = Join-Path $env:RUNNER_TEMP 'lk-installed'
-          if (Test-Path $install) { Remove-Item $install -Recurse -Force }
-          $desktopLink = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Chezburber and the Lost Keys.lnk'
-          $startLink = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Chezburber and the Lost Keys.lnk'
-          $backup = "$install.lk-rollback"
-          $failed = "$install.lk-failed"
-
-          $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S', "/D=$install" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "The setup exited with code $($p.ExitCode)." }
-          $exe = Join-Path $install 'Chezburber and the Lost Keys.exe'
-          if (-not (Test-Path $exe)) { throw 'The installed game exe was not found.' }
-          if (-not (Test-Path $desktopLink)) { throw "Desktop shortcut missing: $desktopLink" }
-          if (-not (Test-Path $startLink)) { throw "Start menu shortcut missing: $startLink" }
-          if (Test-Path $backup) { throw 'The setup left a rollback backup after a fresh install.' }
-          node desktop/app-check.cjs $exe
-
-          # A failed upgrade must restore the previous files, shortcuts and uninstall entry.
-          $marker = Join-Path $install 'lk-old-version-marker.txt'
-          Set-Content -LiteralPath $marker -Value 'old version' -Encoding ascii
-          $oldExeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash
-          $r = Start-Process -FilePath $testSetup.FullName -ArgumentList '/S' -Wait -PassThru
-          if ($r.ExitCode -eq 0) { throw 'The forced-failure setup unexpectedly succeeded.' }
-          if (-not (Test-Path $exe)) { throw 'The failed upgrade did not restore the old game exe.' }
-          if (-not (Test-Path $marker)) { throw 'The failed upgrade did not restore the old installation files.' }
-          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash -ne $oldExeHash) {
-            throw 'The failed upgrade changed the restored game exe.'
-          }
-          if (-not (Test-Path $desktopLink)) { throw 'The failed upgrade did not restore the desktop shortcut.' }
-          if (-not (Test-Path $startLink)) { throw 'The failed upgrade did not restore the Start menu shortcut.' }
-          if (Test-Path $backup) { throw 'The failed upgrade left the rollback backup folder behind.' }
-          if (Test-Path $failed) { throw 'The failed upgrade left a partial install folder behind.' }
-          $arp = @()
-          foreach ($root in @(
-            'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
-            'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
-            'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
-          )) {
-            $arp += @(Get-ItemProperty -Path $root -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Chezburber and the Lost Keys*' })
-          }
-          $oldEntry = @($arp | Where-Object {
-            $_.DisplayName -like 'Chezburber and the Lost Keys*' -and
-            $_.DisplayVersion -eq '12.5.0' -and
-            $_.UninstallString -like "*$install*"
-          })
-          if ($oldEntry.Count -ne 1) {
-            throw "The old uninstall entry was not restored: $($arp | ForEach-Object { $_.DisplayName + ' ' + $_.DisplayVersion + ' ' + $_.UninstallString })"
-          }
-          $installKey = @(Get-ChildItem 'HKCU:\Software' -ErrorAction SilentlyContinue | Where-Object {
-            $value = Get-ItemProperty -Path $_.PSPath -Name InstallLocation -ErrorAction SilentlyContinue
-            $value -and $value.InstallLocation -eq $install
-          })
-          if ($installKey.Count -ne 1) {
-            throw 'The old install registry key was not restored.'
-          }
-          node desktop/app-check.cjs $exe
-
-          # A normal reinstall must replace the old files and remove the backup.
-          $p2 = Start-Process -FilePath $setup.FullName -ArgumentList '/S', "/D=$install" -Wait -PassThru
-          if ($p2.ExitCode -ne 0) { throw "The reinstall exited with code $($p2.ExitCode)." }
-          if (Test-Path $marker) { throw 'The successful reinstall did not replace the old files.' }
-          if (Test-Path $backup) { throw 'The reinstall left a rollback backup after success.' }
-          if (-not (Test-Path $exe)) { throw 'The reinstalled game exe was not found.' }
-          if (-not (Test-Path $desktopLink)) { throw 'The reinstall did not restore the desktop shortcut.' }
-          if (-not (Test-Path $startLink)) { throw 'The reinstall did not restore the Start menu shortcut.' }
-          node desktop/app-check.cjs $exe
-
-          $saveDir = Join-Path $env:APPDATA 'Chezburber'
-          $saveMarker = Join-Path $saveDir 'uninstall-save-check.txt'
-          New-Item -ItemType Directory -Force -Path $saveDir | Out-Null
-          Set-Content -LiteralPath $saveMarker -Value 'keep player saves' -Encoding ascii
-          $uninstaller = Get-ChildItem $install -Filter 'Uninstall*.exe' | Select-Object -First 1
-          if (-not $uninstaller) { throw 'The uninstaller was not found.' }
-          $u = Start-Process -FilePath $uninstaller.FullName -ArgumentList '/S' -Wait -PassThru
-          if ($u.ExitCode -ne 0) { throw "The uninstaller exited with code $($u.ExitCode)." }
-          Start-Sleep -Seconds 2
-          if (Test-Path $exe) { throw 'The game exe still exists after uninstall.' }
-          if (-not (Test-Path $saveMarker)) { throw 'Uninstall removed the player save folder.' }
-          if (Test-Path $desktopLink) { throw 'The desktop shortcut still exists after uninstall.' }
-          if (Test-Path $startLink) { throw 'The Start menu shortcut still exists after uninstall.' }
-          Write-Host 'Pass: silent install, failed-upgrade rollback, reinstall, shortcuts, app check, uninstall, shortcut removal and save marker retention'
-
+        run: pwsh -NoProfile -File ./desktop/ci/windows-setup-check.ps1
+      - name: Check a failed setup restore exits with code 2 and keeps recovery files
+        timeout-minutes: 10
+        shell: pwsh
+        run: pwsh -NoProfile -File ./desktop/ci/windows-restore-fail-check.ps1
       - name: Upload the tested Windows packages
         if: matrix.os == 'windows-2022'
         uses: actions/upload-artifact@v4
@@ -357,13 +110,94 @@ jobs:
             desktop/dist/*-win-x64-setup.exe
             desktop/dist/*-win-x64.msi
             desktop/dist/*-win-x64.zip
-            desktop/dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+  linux-package:
+    name: Linux AppImage, Flatpak, Debian and Chromebook packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Flatpak build tools and runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder xvfb
+          flatpak --user remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak --user install -y --noninteractive flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08 org.electronjs.Electron2.BaseApp//25.08
+      - name: Build the game
+        run: python build.py
+      - name: Install desktop build tools
+        working-directory: desktop
+        run: npm ci
+      - name: Build Linux AppImage, Flatpak and Debian package
+        working-directory: desktop
+        run: npx electron-builder --linux AppImage flatpak deb
+      - name: Build the Chromebook package
+        run: python3 scripts/build-chromebook-package.py
+      - name: List Linux packages
+        run: ls -lh desktop/dist/*-linux-* desktop/dist/*-chromebook.zip
+      - name: Check the AppImage
+        run: node desktop/app-check.cjs desktop/dist/*-linux-x86_64.AppImage
+      - name: Check the Flatpak bundle
+        run: bash desktop/ci/linux-flatpak-check.sh
+      - name: Check the Debian package
+        run: bash desktop/ci/linux-deb-check.sh
+      - name: Upload the tested Linux packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-tested-12.5.0
+          path: |
+            desktop/dist/*-linux-x86_64.AppImage
+            desktop/dist/*-linux-x86_64.flatpak
+            desktop/dist/*-linux-amd64.deb
+            desktop/dist/*-chromebook.zip
+          if-no-files-found: error
+
+  macos-package:
+    name: macOS universal DMG and zip
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the game
+        run: python build.py
+      - name: Install desktop build tools
+        working-directory: desktop
+        run: npm ci
+      - name: Build macOS universal DMG and zip
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npm run dist:mac
+      - name: List macOS packages
+        run: ls -lh desktop/dist/*-mac-*
+      - name: Check the macOS DMG and zip
+        run: bash desktop/ci/macos-check.sh
+      - name: Upload the tested macOS packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-tested-12.5.0
+          path: |
+            desktop/dist/*-mac-universal.dmg
+            desktop/dist/*-mac-universal.zip
           if-no-files-found: error
 
   publish-release:
     name: Publish GitHub release 12.5.0
     if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
-    needs: [public-12-4-0, new-package]
+    needs: [public-12-4-0, new-package, linux-package, macos-package]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -374,24 +208,15 @@ jobs:
         with:
           name: windows-tested-12.5.0
           path: release-files
-      - name: Verify files and publish the GitHub release
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-tested-12.5.0
+          path: release-files
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-tested-12.5.0
+          path: release-files
+      - name: Write SHA-256 checksums and publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
-            echo "Release publishing must run from main." >&2
-            exit 1
-          fi
-          ls -l release-files
-          (cd release-files && sha256sum -c SHA256SUMS.txt)
-          if gh release view 12.5.0 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            gh release upload 12.5.0 release-files/* --repo "${GITHUB_REPOSITORY}" --clobber
-          else
-            gh release create 12.5.0 release-files/* \
-              --repo "${GITHUB_REPOSITORY}" \
-              --target "${GITHUB_SHA}" \
-              --title "Chezburber and the Lost Keys 12.5.0" \
-              --latest \
-              --notes-file .github/release-notes-12.5.0.md
-          fi
+        run: bash desktop/ci/publish-release.sh
