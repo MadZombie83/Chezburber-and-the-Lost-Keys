@@ -139,7 +139,11 @@ async function main(){
   assert.equal(await entry.run('n'),0);
   // Certificate preview with the real bridge, then Close.
   await entry.run(`(()=>{const k=players.key('tutor.1');const t=JSON.parse(localStorage.getItem(k)||'{"keys":{},"history":[],"next":0,"best":{},"seconds":0}');t.best=Object.fromEntries([...Array(21)].map((_,i)=>[i,95]));localStorage.setItem(k,JSON.stringify(t));})()`);
-  await entry.send('Page.reload');await sleep(500);
+  await entry.send('Page.reload');
+  for(let i=0;i<100;i++){
+   await sleep(100);
+   try{if(await entry.run('document.readyState==="complete" && typeof tutor!=="undefined" && !!window.chezburberDesktop'))break;}catch{}
+  }
   await entry.run('tutor.report()');await clickText(entry.run,'Print certificate');
   assert.equal(await entry.run('document.body.classList.contains("preview")'),true,'real bridge opens certificate preview');
   assert.equal(await entry.run('!!window.chezburberDesktop && typeof $("awardPdf").onclick==="function"'),true);
