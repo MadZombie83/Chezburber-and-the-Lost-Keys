@@ -29,7 +29,7 @@ Linux 12.4.0 AppImage and unpacked packages remain on the [12.4.0 release](https
 
 - Added a Windows x64 MSI package with Windows Installer rollback on failure. Build with `npm run dist:win:msi`; `npm run dist:win` and `npm run dist:all` now include the MSI.
 - Added rollback to the NSIS Windows setup program. Before an upgrade removes the installed version, setup copies the current files and registry entries to a sibling backup folder. If the new version fails, setup restores the previous files, shortcuts and uninstall entry. A successful install removes the backup. If a restore step fails, setup keeps the restored files or the backup, exits with code 2 and does not report success.
-- Added Windows checks for MSI install, uninstall, save retention and failed-install rollback, plus setup install, failed-upgrade rollback, a forced failed restore (exit code 2, no success message and kept recovery files), successful reinstall, uninstall, shortcut removal and save retention. Checks run on real Windows Server 2022 and 2025 GitHub runners.
+- Added Windows checks for MSI install, uninstall, save retention and failed-install rollback, plus setup install, failed-upgrade rollback, a forced failed restore (exit code 2, no success message and kept recovery files), successful reinstall, uninstall, shortcut removal and save retention. The public 12.4.0 check runs on real Windows Server 2022 and 2025 GitHub runners. The new Windows 12.5.0 packages are built and checked on a real Windows Server 2025 runner.
 - Added Linux packages built with electron-builder: x86_64 AppImage, x86_64 Flatpak bundle (Freedesktop runtime 25.08 and Electron base app 25.08) and amd64 Debian package. `npm run dist:linux` builds all of them; `dist:flatpak` and `dist:deb` build one each.
 - Added a Chromebook zip with the standalone offline game and Chromebook notes. ChromeOS can also use the Debian package in the Linux development container.
 - Added macOS universal (Intel and Apple silicon) DMG and zip packages. `npm run dist:mac` builds both on macOS.
@@ -41,7 +41,7 @@ Linux 12.4.0 AppImage and unpacked packages remain on the [12.4.0 release](https
 
 ## Checks and limits
 
-- Built and checked on GitHub Actions Windows Server 2022 and 2025 runners. The Windows checks are silent installs and uninstalls; the interactive setup pages were not clicked through.
+- Built and checked on GitHub Actions runners: Windows Server 2022 and 2025 for the public 12.4.0 check, Windows Server 2025 for the new Windows packages, Ubuntu 24.04 for the Linux and Chromebook packages, and macOS for the universal packages. The Windows checks are silent installs and uninstalls; the interactive setup pages were not clicked through.
 - The forced restore-failure check uses a test-only build of the setup. It checks exit code 2, the restore-failure message (no success message) and the kept recovery files. It does not click an interactive message box.
 - Linux packages are built and checked on an Ubuntu GitHub runner under Xvfb. The Flatpak bundle is installed and run before the packaged-app check. A physical Chromebook was not tested; ChromeOS was not available in CI.
 - macOS packages are built and checked on a macOS GitHub runner. A physical Mac with a home user account was not tested.
