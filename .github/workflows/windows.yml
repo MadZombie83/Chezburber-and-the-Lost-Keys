@@ -237,9 +237,20 @@ jobs:
           )) {
             $arp += @(Get-ItemProperty -Path $root -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Chezburber and the Lost Keys*' })
           }
-          $oldEntry = @($arp | Where-Object { $_.DisplayVersion -eq '12.5.0' -and $_.InstallLocation -eq $install })
+          $oldEntry = @($arp | Where-Object {
+            $_.DisplayName -like 'Chezburber and the Lost Keys*' -and
+            $_.DisplayVersion -eq '12.5.0' -and
+            $_.UninstallString -like "*$install*"
+          })
           if ($oldEntry.Count -ne 1) {
-            throw "The old uninstall entry was not restored: $($arp | ForEach-Object { $_.DisplayName + ' ' + $_.DisplayVersion + ' ' + $_.InstallLocation })"
+            throw "The old uninstall entry was not restored: $($arp | ForEach-Object { $_.DisplayName + ' ' + $_.DisplayVersion + ' ' + $_.UninstallString })"
+          }
+          $installKey = @(Get-ChildItem 'HKCU:\Software' -ErrorAction SilentlyContinue | Where-Object {
+            $value = Get-ItemProperty -Path $_.PSPath -Name InstallLocation -ErrorAction SilentlyContinue
+            $value -and $value.InstallLocation -eq $install
+          })
+          if ($installKey.Count -ne 1) {
+            throw 'The old install registry key was not restored.'
           }
           node desktop/app-check.cjs $exe
 
