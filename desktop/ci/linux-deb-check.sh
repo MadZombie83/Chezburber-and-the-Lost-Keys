@@ -6,4 +6,8 @@ rm -rf "$root"
 dpkg-deb -x "$deb" "$root"
 exe=$(find "$root" -type f -name chezburber -perm -u+x | head -1)
 if [ -z "$exe" ]; then echo 'chezburber executable not found in the deb' >&2; exit 1; fi
-node desktop/app-check.cjs "$exe"
+# The unpacked deb has no postinst AppArmor profile, so use the no-sandbox switch for this check only.
+wrapper="$RUNNER_TEMP/chezburber-deb-wrapper"
+printf '#!/bin/sh\nexec "%s" --no-sandbox "$@"\n' "$exe" > "$wrapper"
+chmod +x "$wrapper"
+node desktop/app-check.cjs "$wrapper"
