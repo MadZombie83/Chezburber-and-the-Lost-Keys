@@ -1,0 +1,47 @@
+name: Update 12.5.0 docs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Update docs wording
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          edits = {
+              'CHANGELOG.md': [
+                  ('If any step fails, setup keeps the saved backup, exits with an error, and does not report that the previous version was restored.', 'If any step fails, setup keeps any restored files or the backup for recovery, exits with an error, and does not report that the previous version was restored.'),
+                  ('The step has a 10-minute limit.', 'The step has a 15-minute limit.'),
+              ],
+              'desktop/README.md': [
+                  ('If a setup restore step fails, setup keeps the saved backup, exits with an error and reports the failure.', 'If a setup restore step fails, setup keeps any restored files or the backup for recovery, exits with an error and reports the failure.'),
+              ],
+              'TESTING-DEMO.md': [
+                  ('If a setup restore step fails, setup keeps the backup, exits with an error and does not report success.', 'If a setup restore step fails, setup keeps any restored files or the backup, exits with an error and does not report success.'),
+              ],
+          }
+          for name, pairs in edits.items():
+              p = Path(name)
+              s = p.read_text(encoding='utf-8')
+              for old, new in pairs:
+                  if s.count(old) != 1:
+                      raise SystemExit(f'Expected one match in {name}: {old}')
+                  s = s.replace(old, new)
+              p.write_text(s, encoding='utf-8')
+          PY
+          git diff -- CHANGELOG.md desktop/README.md TESTING-DEMO.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add CHANGELOG.md desktop/README.md TESTING-DEMO.md
+          git commit -m 'Match rollback wording and 15-minute limit in docs'
+          git push origin HEAD:main
