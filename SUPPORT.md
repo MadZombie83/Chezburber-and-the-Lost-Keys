@@ -6,7 +6,7 @@ Chezburber and the Lost Keys is a free source-available game from Chezburber Stu
 
 1. Build the standalone game from source with `python3 build.py`, then open `LostKeys.html` in a modern browser.
 2. For the desktop window, follow [desktop/README.md](desktop/README.md): run `python3 build.py` in the game root, then run `npm install` and `npm start` in `desktop`.
-3. Read [LostKeys-Help-12.4.0.md](LostKeys-Help-12.4.0.md) for controls, Sibling Race, lessons, accessibility options, profiles, Parent PIN and Classroom edition, and save handling.
+3. Read [LostKeys-Help-12.5.0.md](LostKeys-Help-12.5.0.md) for controls, Sibling Race, lessons, accessibility options, profiles, Parent PIN and Classroom edition, save handling, and the Windows setup.
 4. Before changing browsers, devices or desktop profiles, use **Players → Export player** for a backup. Keep the exported file private.
 
 The game runs offline. It does not need an account, server and network connection. There is no hosted public demo or hosted classroom server.
@@ -37,7 +37,7 @@ Classroom edition is a local device boundary. It hides Parent dashboard and Dele
 ## Platform and testing limits
 
 - **Linux desktop:** unpacked app and AppImage are checked under Xvfb with isolated test profiles.
-- **Windows desktop:** the Windows zip is built from the same Electron sources but has not been run on a real Windows computer. Test it on Windows before release.
+- **Windows desktop:** the public 12.4.0 zip and the 12.5.0 MSI, setup and zip pass the full packaged-app check on real Windows runners (Windows Server 2022 and 2025). Checks cover silent MSI install, uninstall with the save folder kept, failed-install rollback and cleanup; silent setup install, failed-upgrade rollback of old files, shortcuts and uninstall entry, reinstall, uninstall with the save folder kept, and desktop and Start menu shortcut creation and removal. A home Windows 10 or 11 PC was not tested. The packages are unsigned, so Windows can show a SmartScreen warning; signing steps are in [desktop/README.md](desktop/README.md).
 - **Chromebooks:** Chrome opened `LostKeys.html` from local storage in tests; a physical Chromebook was not available.
 - **Keyboard:** a physical keyboard is required. Touch-only devices are not a target platform.
 - **Classroom:** only the local boundary is included. A hosted Classroom Edition is not built.

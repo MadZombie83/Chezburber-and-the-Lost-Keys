@@ -2,7 +2,7 @@
 
 **A typing adventure worth playing.** Chezburber and the Lost Keys turns keyboard practice into a side-scrolling adventure for children, families and classrooms.
 
-Developed by **Chezburber Studios**. This inventory describes **12.4.0 source**. See [screenshots](SCREENSHOTS.md) and [current Help](LostKeys-Help-12.4.0.md).
+Developed by **Chezburber Studios**. This inventory describes **12.5.0 source**. See [screenshots](SCREENSHOTS.md) and [current Help](LostKeys-Help-12.5.0.md).
 
 ## 1. Keyboard-first typing adventure
 
@@ -96,7 +96,8 @@ Developed by **Chezburber Studios**. This inventory describes **12.4.0 source**.
 
 - Electron wrapper with its own icon, full-screen start, window memory and a local save folder.
 - Linux targets: unpacked `linux-unpacked/chezburber` and a single-file AppImage.
-- Windows target: x64 zip built from the same sources. It has not been run on a real Windows computer.
+- Windows targets: x64 MSI, x64 setup program and portable x64 zip built from the same sources. The MSI uses Windows Installer rollback on failure. The setup offers an install folder, desktop and Start menu shortcuts, and an uninstaller that keeps player saves; before an upgrade it backs up the current install and restores the old files, shortcuts and uninstall entry if the new version fails. The public 12.4.0 zip and the 12.5.0 MSI, setup and zip pass the packaged-app checks on real Windows runners (Windows Server 2022 and 2025). Checks cover MSI install and uninstall with saves kept, failed-install rollback and cleanup; setup shortcuts, failed-upgrade rollback, reinstall, uninstall with saves kept, shortcut removal, and the app removed. A home Windows 10 or 11 PC was not tested.
+- Optional Windows code signing: set `CSC_LINK` and `CSC_KEY_PASSWORD` to sign with your own trusted certificate. No certificate is included, so unsigned builds can show a SmartScreen warning.
 - F11 toggles full screen and the choice is remembered; Ctrl+Q quits. Esc opens pause and **Exit game** quits through the preload bridge.
 - Certificate preview with Print…, Save as PDF… (one-page A4) and Close.
 - Optional Linux app-menu launcher script with the real icon. Not installed automatically.
@@ -106,5 +107,5 @@ Developed by **Chezburber Studios**. This inventory describes **12.4.0 source**.
 - Physical keyboard required; on-screen keys and touch input remain as an aid but touch-only devices are not a target platform.
 - US QWERTY finger guide below the keyboard highlights assigned fingers, can be hidden, and has a per-profile left-handed mirror toggle in Options that swaps the hands and labels left-to-right while keeping labels readable. A per-profile letter-friendly font option adds a local dyslexia-friendly font stack and wider spacing. The game cannot detect actual finger placement.
 - One runner is active at a time.
-- Linux desktop checked under Xvfb; Chrome file:// tested; physical Windows, Chromebook and printed-page checks remain open.
+- Linux desktop checked under Xvfb; Chrome file:// tested; Windows packages checked on real Windows Server 2022 and 2025 runners. A home Windows 10 or 11 PC, a physical Chromebook and a printed page were not tested.
 - Source-available proprietary software under [LICENSE.txt](LICENSE.txt); third-party components remain under their own terms.
