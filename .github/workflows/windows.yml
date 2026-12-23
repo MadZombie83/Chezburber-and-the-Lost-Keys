@@ -180,9 +180,10 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          $rollbackInclude = (Resolve-Path 'build/installer.nsh').Path
           $include = @(
             '!define LK_TEST_FAIL_INSTALL',
-            '!include "${BUILD_RESOURCES_DIR}/installer.nsh"'
+            ('!include "' + $rollbackInclude + '"')
           )
           $include | Set-Content -LiteralPath 'build/rollback-test.nsh' -Encoding ascii
           npx electron-builder --win nsis --config.nsis.include=rollback-test.nsh --config.directories.output=dist-test
