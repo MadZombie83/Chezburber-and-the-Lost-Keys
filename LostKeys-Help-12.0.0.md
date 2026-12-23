@@ -2,6 +2,17 @@
 
 This is the Help for the **12.0.0** source and desktop app. See [README](README.md) for development and test commands.
 
+## Download
+
+Download the Linux and Windows packages from the [12.0.0 GitHub release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.0.0):
+
+- **Linux AppImage:** `Chezburber-and-the-Lost-Keys-12.0.0-linux-x64.AppImage`
+- **Linux unpacked build:** `Chezburber-and-the-Lost-Keys-12.0.0-linux-x64-unpacked.zip`
+- **Windows zip:** `Chezburber-and-the-Lost-Keys-12.0.0-win-x64.zip`
+- **Checksums:** `SHA256SUMS.txt`
+
+The Windows zip was built on Linux and has not been run on a real Windows computer. To build from source instead, see [Desktop app and print/PDF](#desktop-app-and-printpdf) below.
+
 ## Start and controls
 
 Build the standalone game with `python3 build.py`, then open `LostKeys.html` in a modern browser. It runs offline and needs no account or server.

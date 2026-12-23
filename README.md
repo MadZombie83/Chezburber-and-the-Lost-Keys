@@ -4,9 +4,20 @@ Developed by **Chezburber Studios**. Support: **chezburbermerch@gmail.com**.
 
 A keyboard-first typing adventure with six routes, 21 lessons and an offline desktop app. No accounts or server are required.
 
-[Full feature list](FEATURES.md) · [Screenshot gallery](SCREENSHOTS.md) · [Current Help](LostKeys-Help-12.0.0.md)
+[Full feature list](FEATURES.md) · [Screenshot gallery](SCREENSHOTS.md) · [Current Help](LostKeys-Help-12.0.0.md) · [Download 12.0.0](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.0.0)
 
 [![Chezburber and the Lost Keys title screen](docs/screenshots/12.0.0/01-title-screen.png)](SCREENSHOTS.md)
+
+## Download
+
+Download the ready-made packages from the [12.0.0 GitHub release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.0.0):
+
+- **Linux AppImage:** `Chezburber-and-the-Lost-Keys-12.0.0-linux-x64.AppImage`
+- **Linux unpacked build:** `Chezburber-and-the-Lost-Keys-12.0.0-linux-x64-unpacked.zip`
+- **Windows zip:** `Chezburber-and-the-Lost-Keys-12.0.0-win-x64.zip`
+- **Checksums:** `SHA256SUMS.txt`
+
+The Windows zip was built on Linux and has not been run on a real Windows computer.
 
 ## Play
 
@@ -24,7 +35,7 @@ Lost Keys-original code and materials are **source-available proprietary softwar
 
 ## Current version
 
-Current source: **12.0.0**. The standalone HTML, Linux desktop app/AppImage and Windows zip are built from this source. The Windows zip was built on Linux and has not been run on a real Windows computer. This repository contains the local Classroom boundary only; it does not include a hosted classroom edition with teacher accounts or a class server. See [CHANGELOG.md](CHANGELOG.md) and [LostKeys-Help-12.0.0.md](LostKeys-Help-12.0.0.md).
+Current source: **12.0.0**. The standalone HTML, Linux desktop app/AppImage and Windows zip are built from this source. The built packages are on the [12.0.0 GitHub release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.0.0). The Windows zip was built on Linux and has not been run on a real Windows computer. This repository contains the local Classroom boundary only; it does not include a hosted classroom edition with teacher accounts or a class server. See [CHANGELOG.md](CHANGELOG.md) and [LostKeys-Help-12.0.0.md](LostKeys-Help-12.0.0.md).
 
 ## Questions and bug reports
 
