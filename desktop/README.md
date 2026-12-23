@@ -86,7 +86,7 @@ From the `desktop` folder, after `npm run dist`, install an app-menu entry with 
 bash install-launcher.sh
 ```
 
-This writes `~/.local/share/applications/chezburber.desktop` and copies the icon to `~/.local/share/icons/hicolor/512x512/apps/chezburber.png`. The entry starts the unpacked build (`dist/linux-unpacked/chezburber`) or the AppImage if the unpacked build is missing. No terminal opens. The launcher is for Linux only.
+This writes `~/.local/share/applications/chezburber.desktop` and copies the icon to `~/.local/share/icons/hicolor/512x512/apps/chezburber.png`. The entry starts the unpacked build (`dist/linux-unpacked/chezburber`), or the AppImage if the unpacked build is missing. No terminal opens. The launcher is for Linux only.
 
 Remove the entry again with:
 

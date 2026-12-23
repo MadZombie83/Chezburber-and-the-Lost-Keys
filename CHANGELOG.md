@@ -69,7 +69,7 @@ Current source version: **12.5.0**. Entries are listed newest first.
 - New lessons: Home row review, Word bridges, Story sentences, Punctuation pals, Cabin blueprint, Beacon plans, Night watch, Long trail, Final expedition.
 - The Practice menu groups lessons under stage headings and still starts with Continue and Personal practice. Recommended next lesson and Continue now walk through the stages in order (Beginner first, Master last), then the adventures.
 - Progress report: stage progress line, keyboard-shaped key heatmap (rows are staggered like a keyboard), read-only view of any player from the dashboard. Print certificate for the twelve core stars, plus Print <Stage> certificate for each completed stage.
-- Parent dashboard (Lessons menu, title Options, Pause menu): compares all players on the device with stars, routes, active practice time, accuracy, last practice date and the next recommended lesson. Select a player to open their report.
+- Parent dashboard (Lessons menu, title Options, Practice menu): compares all players on the device with stars, routes, active practice time, accuracy, last practice date and the next recommended lesson. Select a player to open their report.
 - Player import/export accepts the 21-lesson star set (indices 0 to 20) and shows stars out of 21. The import check still accepts older files.
 - Tests: `check.cjs` types all 21 lessons through the on-screen keyboard, checks stage structure, old-save behaviour, stage order, menu grouping, dashboard summaries, read-only reports, stage certificates and print output.
 - The game is now documented as keyboard-first. It is not designed for touch-only devices.
@@ -132,7 +132,7 @@ Current source version: **12.5.0**. Entries are listed newest first.
 - `node audio-check.cjs`: passes (music/ducking intact).
 - `node export.cjs`: all MIDI tracks export and decode.
 - Real browser checks in headless Google Chrome 159 via CDP (Playwright for Python is not installed in this environment): layout at 1920×1080, 390×800 and 760×390; physical-keyboard drill, movement, pause; Players export/import UI; posture film chapters/seek/replay; Rewards dialog; Crew wardrobe preview; cabin interior and workbench typing. All passed with no page errors.
-- [SCREENSHOTS.md](docs/SCREENSHOTS.md) shows the desktop, portrait and landscape layouts, Rewards, Crew wardrobe and Pine Hollow Cabin interior.
+- [SCREENSHOTS.md](SCREENSHOTS.md) shows the desktop, portrait and landscape layouts, Rewards, Crew wardrobe and Pine Hollow Cabin interior.
 
 ## Not yet verified on real devices
 - Touch hardware, phone rotation, iOS Safari speech voices, Android Chrome, print preview of the certificate, and file download/upload from a real browser dialog were not tested on physical devices. These are the recommended manual checks.
