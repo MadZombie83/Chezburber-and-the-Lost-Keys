@@ -32,6 +32,7 @@ Var /GLOBAL lkRollbackHadDesktop
 Var /GLOBAL lkRollbackHadStart
 Var /GLOBAL lkRollbackDesktopLink
 Var /GLOBAL lkRollbackStartLink
+Var /GLOBAL lkRollbackRecoveryDir
 
 !macro customInit
   StrCpy $lkRollbackState ""
@@ -44,6 +45,7 @@ Var /GLOBAL lkRollbackStartLink
   StrCpy $lkRollbackHadStart "0"
   StrCpy $lkRollbackDesktopLink ""
   StrCpy $lkRollbackStartLink ""
+  StrCpy $lkRollbackRecoveryDir ""
 !macroend
 
 ; The default app-running check runs first, then this hook prepares the backup.
@@ -180,9 +182,11 @@ Function lkRestorePrevious
   Push $1
   Push $2
   Push $3
+  Push $4
 
   DetailPrint "Rolling back to the previous version."
   SetOutPath "$TEMP"
+  StrCpy $4 ""
 
   ; Remove registry entries written by the failed new version.
   DeleteRegKey SHELL_CONTEXT "${UNINSTALL_REGISTRY_KEY}"
@@ -195,68 +199,144 @@ Function lkRestorePrevious
     RMDir /r "$lkRollbackNewDir"
   ${EndIf}
 
+  ; Without the old folder and a complete backup, there is nothing to restore.
   ${If} $lkRollbackOldDir == ""
-  ${OrIfNot} ${FileExists} "$lkRollbackBackupDir\*.*"
-    StrCpy $lkRollbackState "restored"
-    Pop $3
-    Pop $2
-    Pop $1
-    Pop $0
-    Return
+  ${OrIf} $lkRollbackBackupDir == ""
+  ${OrIfNot} ${FileExists} "$lkRollbackBackupDir\${LK_APP_EXE}"
+    StrCpy $4 "backup-missing"
+    Goto lkRestoreFailed
   ${EndIf}
 
-  ; Move the partial new install aside, then put the backup in its place.
+  ; Move the partial new install aside before putting the backup in its place.
   StrCpy $2 "$lkRollbackOldDir.lk-failed"
   RMDir /r "$2"
-  ClearErrors
-  ${If} ${FileExists} "$lkRollbackOldDir\*.*"
-    Rename "$lkRollbackOldDir" "$2"
+  ${If} ${FileExists} "$2\*.*"
+    StrCpy $4 "failed-folder-removal"
+    Goto lkRestoreFailed
   ${EndIf}
+  ${If} ${FileExists} "$lkRollbackOldDir\*.*"
+    ClearErrors
+    Rename "$lkRollbackOldDir" "$2"
+    ${If} ${Errors}
+      StrCpy $4 "old-folder-move"
+      Goto lkRestoreFailed
+    ${EndIf}
+  ${EndIf}
+
+  ; Move the backup into place. If the move fails, copy the saved files.
   ClearErrors
   Rename "$lkRollbackBackupDir" "$lkRollbackOldDir"
   ${If} ${Errors}
+    DetailPrint "Could not move the backup into place. Copying the saved files."
     nsExec::ExecToStack 'robocopy "$lkRollbackBackupDir" "$lkRollbackOldDir" /E /COPY:DAT /R:1 /W:1 /NFL /NDL /NJH /NJS /NP'
     Pop $0
     Pop $1
-    ${If} $0 < 8
-      RMDir /r "$lkRollbackBackupDir"
+    ${If} $0 >= 8
+      StrCpy $4 "file-copy"
+      Goto lkRestoreFailed
+    ${EndIf}
+    ${IfNot} ${FileExists} "$lkRollbackOldDir\${LK_APP_EXE}"
+      StrCpy $4 "restored-exe-missing"
+      Goto lkRestoreFailed
     ${EndIf}
   ${EndIf}
-  ${If} ${FileExists} "$2\*.*"
-    RMDir /r "$2"
-  ${EndIf}
 
-  ; Find the saved registry files (normally inside the restored folder).
+  ; Find the saved registry files and require both imports to succeed.
   ${If} ${FileExists} "$lkRollbackOldDir\lk-install.reg"
+  ${AndIf} ${FileExists} "$lkRollbackOldDir\lk-uninstall.reg"
     StrCpy $3 "$lkRollbackOldDir"
-  ${Else}
+  ${ElseIf} ${FileExists} "$lkRollbackBackupDir\lk-install.reg"
+  ${AndIf} ${FileExists} "$lkRollbackBackupDir\lk-uninstall.reg"
     StrCpy $3 "$lkRollbackBackupDir"
+  ${Else}
+    StrCpy $4 "registry-files-missing"
+    Goto lkRestoreFailed
   ${EndIf}
   nsExec::ExecToStack '"$SYSDIR\reg.exe" import "$3\lk-install.reg" /reg:64'
   Pop $0
   Pop $1
+  ${If} $0 != 0
+    DetailPrint "Install registry restore failed (reg exit $0)."
+    StrCpy $4 "install-registry"
+    Goto lkRestoreFailed
+  ${EndIf}
   nsExec::ExecToStack '"$SYSDIR\reg.exe" import "$3\lk-uninstall.reg" /reg:64'
   Pop $0
   Pop $1
-  Delete "$lkRollbackOldDir\lk-install.reg"
-  Delete "$lkRollbackOldDir\lk-uninstall.reg"
-  Delete "$lkRollbackBackupDir\lk-install.reg"
-  Delete "$lkRollbackBackupDir\lk-uninstall.reg"
+  ${If} $0 != 0
+    DetailPrint "Uninstall registry restore failed (reg exit $0)."
+    StrCpy $4 "uninstall-registry"
+    Goto lkRestoreFailed
+  ${EndIf}
 
   ; Put back the old shortcuts if they existed before the upgrade.
   ${If} $lkRollbackHadDesktop == "1"
     Delete "$lkRollbackDesktopLink"
+    ClearErrors
     CreateShortCut "$lkRollbackDesktopLink" "$lkRollbackOldDir\${LK_APP_EXE}" "" "$lkRollbackOldDir\${LK_APP_EXE}" 0 "" "" "${APP_DESCRIPTION}"
+    ${If} ${Errors}
+      StrCpy $4 "desktop-shortcut"
+      Goto lkRestoreFailed
+    ${EndIf}
+    ${IfNot} ${FileExists} "$lkRollbackDesktopLink"
+      StrCpy $4 "desktop-shortcut"
+      Goto lkRestoreFailed
+    ${EndIf}
   ${EndIf}
   ${If} $lkRollbackHadStart == "1"
     Delete "$lkRollbackStartLink"
+    ClearErrors
     CreateShortCut "$lkRollbackStartLink" "$lkRollbackOldDir\${LK_APP_EXE}" "" "$lkRollbackOldDir\${LK_APP_EXE}" 0 "" "" "${APP_DESCRIPTION}"
+    ${If} ${Errors}
+      StrCpy $4 "start-menu-shortcut"
+      Goto lkRestoreFailed
+    ${EndIf}
+    ${IfNot} ${FileExists} "$lkRollbackStartLink"
+      StrCpy $4 "start-menu-shortcut"
+      Goto lkRestoreFailed
+    ${EndIf}
   ${EndIf}
   System::Call 'shell32::SHChangeNotify(i, i, i, i) v (0x08000000, 0, 0, 0)'
 
+  ; Remove temporary files. A restore is complete only when cleanup succeeds.
+  Delete "$lkRollbackOldDir\lk-install.reg"
+  Delete "$lkRollbackOldDir\lk-uninstall.reg"
+  ${If} ${FileExists} "$lkRollbackBackupDir\*.*"
+    RMDir /r "$lkRollbackBackupDir"
+    ${If} ${FileExists} "$lkRollbackBackupDir\*.*"
+      StrCpy $4 "backup-removal"
+      Goto lkRestoreFailed
+    ${EndIf}
+  ${EndIf}
+  ${If} ${FileExists} "$2\*.*"
+    RMDir /r "$2"
+    ${If} ${FileExists} "$2\*.*"
+      StrCpy $4 "failed-folder-removal"
+      Goto lkRestoreFailed
+    ${EndIf}
+  ${EndIf}
+
   StrCpy $lkRollbackState "restored"
   DetailPrint "Previous version restored."
+  Pop $4
+  Pop $3
+  Pop $2
+  Pop $1
+  Pop $0
+  Return
 
+lkRestoreFailed:
+  StrCpy $lkRollbackState "restore-failed"
+  ${If} ${FileExists} "$lkRollbackBackupDir\*.*"
+    StrCpy $lkRollbackRecoveryDir "$lkRollbackBackupDir"
+  ${ElseIf} ${FileExists} "$lkRollbackOldDir\*.*"
+    StrCpy $lkRollbackRecoveryDir "$lkRollbackOldDir"
+  ${Else}
+    StrCpy $lkRollbackRecoveryDir ""
+  ${EndIf}
+  DetailPrint "Previous-version restore failed: $4"
+  DetailPrint "Saved files kept at: $lkRollbackRecoveryDir"
+  Pop $4
   Pop $3
   Pop $2
   Pop $1
@@ -278,6 +358,7 @@ Function lkFinishRollback
 FunctionEnd
 
 Function .onInstFailed
+  SetErrorLevel 2
   ${If} $lkRollbackState == "active"
     Call lkRestorePrevious
   ${EndIf}
@@ -285,12 +366,23 @@ Function .onInstFailed
     ${IfNot} ${Silent}
       MessageBox MB_OK|MB_ICONEXCLAMATION "Setup could not finish installing the new version. The previous version was restored." /SD IDOK
     ${EndIf}
+  ${ElseIf} $lkRollbackState == "restore-failed"
+    ${IfNot} ${Silent}
+      ${If} $lkRollbackRecoveryDir == ""
+        MessageBox MB_OK|MB_ICONSTOP "Setup could not finish installing the new version and could not complete the previous-version restore. Reinstall the game to repair it." /SD IDOK
+      ${Else}
+        MessageBox MB_OK|MB_ICONSTOP "Setup could not finish installing the new version and could not complete the previous-version restore. Reinstall the game to repair it. Saved files: $lkRollbackRecoveryDir" /SD IDOK
+      ${EndIf}
+    ${EndIf}
   ${EndIf}
 FunctionEnd
 
 Function .onGUIEnd
   ${If} $lkRollbackState == "active"
     Call lkRestorePrevious
+  ${EndIf}
+  ${If} $lkRollbackState == "restore-failed"
+    SetErrorLevel 2
   ${EndIf}
 FunctionEnd
 
