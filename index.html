@@ -107,6 +107,21 @@ dialog{border:1px solid #55718b;border-radius:22px;background:#162c41;color:#fff
 @media(max-width:1240px){section:has(#tip:not([hidden])) #hud{visibility:hidden}}
 @media(max-height:560px){#tip{font-size:10px;padding:4px 8px;bottom:5px}#tip button{padding:2px 6px;font-size:9px}}
 .chartBox{margin-top:8px}.chartBox>div:first-child{color:#ffdf81;margin-bottom:3px}
+.chartBox.secondary{margin-top:14px;padding:7px 9px;border-left:3px solid #4f738a;border-radius:8px;background:#0f21364d}
+.chartBox.secondary>div:first-child{color:#9db8cc;font-size:12px;letter-spacing:.4px}
+.chartBox.secondary .bars{height:58px}
+.chartBox.secondary .chartText{color:#9db8cc}
+#statCard{margin:8px 0 2px}
+.accuracyCard{display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 12px;border-radius:14px;background:linear-gradient(#15454a,#102c3a);border:1px solid #3f8f86;text-align:center}
+.accuracyCard strong{font-size:44px;line-height:1;color:#ffdf81}
+.accuracyCard>span{font-size:13px;color:#d6e9fd;font-weight:700}
+.accuracyCard .accStreak{color:#7ee3cb}
+.accuracyCard .accNote{color:#bfe9ff;font-size:12px}
+.accuracyCard small{font-size:11px;color:#9db8cc;margin-top:3px}
+#speed{display:none}
+body.easyread{font-family:'Atkinson Hyperlegible','OpenDyslexic','Lexend',Verdana,Tahoma,'Comic Sans MS','Trebuchet MS',Arial,sans-serif}
+body.easyread #prompt,body.easyread #passage,body.easyread #title,body.easyread #tag,body.easyread #hint,body.easyread #copy,body.easyread #heading,body.easyread #quote,body.easyread #speaker,body.easyread #finger,body.easyread #team,body.easyread #score,body.easyread button,body.easyread select,body.easyread input,body.easyread .learning,body.easyread .chartBox,body.easyread #banner,body.easyread #statCard{font-family:'Atkinson Hyperlegible','OpenDyslexic','Lexend',Verdana,Tahoma,'Comic Sans MS','Trebuchet MS',Arial,sans-serif !important}
+body.easyread #prompt,body.easyread #passage,body.easyread #copy,body.easyread #hint,body.easyread .learning{letter-spacing:.03em;word-spacing:.12em;line-height:1.6}
 .bars{display:flex;align-items:flex-end;gap:6px;height:88px;background:#132a3e;padding:6px 8px 0;border-radius:8px}
 .bars .col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
 .bars .bar{width:70%;max-width:34px;background:linear-gradient(#ffd873,#f09a52);border-radius:4px 4px 0 0;min-height:3px}
@@ -185,8 +200,46 @@ body.preview #certificate{display:block;background:#fffdf6;color:#183852;border:
 #titleMenu .play small{color:#5a3a16;font-size:clamp(12px,1.05vw,15px)}
 #titleMenu .explore{flex-direction:row;gap:10px;background:linear-gradient(#237c95,#17516f);border-color:#6fd3dc}
 #titleMenu .explore small{color:#ffd75e;font-size:clamp(13px,1.15vw,16px);font-weight:900}
+#titleMenu .explore.locked{background:linear-gradient(#2a3c57,#1c2a44);border-color:#425a78;box-shadow:0 4px #0c1628;color:#9fb4cc;cursor:not-allowed}
+#titleMenu .explore.locked small{color:#a9c0d8;font-weight:700}
+#titleMenu button:disabled{opacity:.78}
 #titleMenu .mini{flex:0 1 auto;padding:clamp(6px,1vh,10px) 14px;border-radius:10px;border:1px solid #2f4a7a;background:#16294f;box-shadow:0 3px #081329;color:#dbe9ff;font-size:clamp(11px,1vw,14px);font-weight:700}
 #titleStudio{color:#8fb4d9;font-size:clamp(9px,.75vw,11px);letter-spacing:3px;font-weight:700;margin:clamp(14px,2.6vh,28px) 0 0}
+#game.race #board,#game.race #guide,#game.race #watch,#game.race #practice,#game.race #shift,#game.race footer nav,#game.race #speed{display:none}
+#game.race article{padding:9px 4% 10px}
+#game.race #prompt{font:700 clamp(16px,2.1vw,25px)/1.6 monospace;color:#9fb7c9;max-width:1080px;margin:auto;text-align:center}
+#reading.race{background:linear-gradient(#14325c,#0d2342)}
+#reading.race #prompt .word{display:inline-block;white-space:pre}
+#reading.race #prompt .rc{display:inline-block;min-width:.68ch;text-align:center;border-radius:4px}
+#reading.race #prompt .rc.space{display:inline;min-width:0;white-space:pre}
+#reading.race #prompt .rc.left{color:#ffd77a}
+#reading.race #prompt .rc.right{color:#8fe8dc}
+#reading.race #prompt .rc.neutral{color:#7f9ab0}
+#reading.race #prompt .rc.done{opacity:.32}
+#reading.race #prompt .rc.next-left{background:#ffdc77;color:#102139}
+#reading.race #prompt .rc.next-right{background:#72e8d0;color:#102139}
+#panel:has(.raceSetup){width:min(620px,96vw)}
+.raceSetup{display:grid;gap:10px;font-size:13px;color:#d6e9fd;line-height:1.5}
+.raceSetup .raceNote{color:#c3d8e4}
+.raceLanes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.raceLane{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:12px;background:#10243a;border:1px solid #2d4d6b}
+.raceLane.left{border-color:#ffd77a}.raceLane.right{border-color:#7ee3cb}
+.raceLane strong{font-size:11px;letter-spacing:1px}
+.raceLane.left strong{color:#ffd77a}.raceLane.right strong{color:#7ee3cb}
+.raceRacerArt canvas{width:84px;height:73px;display:block}
+.racePick{display:flex;gap:4px}.racePick button,.raceProfile,.raceLevel,.raceOptIn button{padding:5px 8px;font-size:11px}
+.raceDifficulty,.raceOptIn{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.raceOptIn{flex-direction:column;align-items:flex-start}
+.raceOptIn small{color:#a9c5d8;font-size:11px}
+.raceSummary{font-size:12px;color:#a9c5d8}
+.raceResult{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.raceResult .side{padding:8px 10px;border-radius:12px;background:#10243a;border:1px solid #2d4d6b;text-align:center}
+.raceResult .side.left{border-color:#ffd77a}.raceResult .side.right{border-color:#7ee3cb}
+.raceResult strong{display:block;font-size:34px;line-height:1;color:#ffdf81}
+.raceResult .side.right strong{color:#72e8d0}
+.raceResult span{display:block;font-size:12px;color:#bfd4e0}
+.raceResult small{display:block;font-size:11px;color:#9db8cc;margin-top:4px}
+@media(max-width:640px){.raceLanes,.raceResult{grid-template-columns:1fr}}
 @media(orientation:portrait){.titleScene{grid-template-columns:1fr;grid-template-rows:minmax(0,42dvh) minmax(0,1fr)}.titlePanel{grid-column:1;grid-row:2}.cover{position:relative;grid-column:1;grid-row:1;width:100%;height:100%;background-position:center;-webkit-mask-image:linear-gradient(to bottom,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,#000 86%,transparent 100%)}.cover::after{-webkit-backdrop-filter:none;backdrop-filter:none}}@media(max-height:520px){.titleLogo{margin-bottom:8px;gap:3px}.logoMain{font-size:clamp(26px,7vh,46px)}.logoTop{font-size:10px;gap:8px}.titlePanel{padding:8px 18px}#titleMenu{gap:5px;width:min(100%,470px)}#titleMenu button{padding:5px 8px;font-size:12px;border-radius:9px}#titleMenu small{font-size:9px}#titleMenu .play{padding:7px 8px;font-size:16px}#titleMenu .play small{font-size:10px}#titleMenu .explore{padding:5px 8px}#titleMenu .mini{padding:4px 8px;font-size:10px}#titleStudio{margin-top:7px;font-size:8px}}
 </style>
 <div id="titleScreen" aria-label="Title page"><div class="titleScene"><div class="cover" role="img" aria-label="Chezburber leaps toward a glowing key above floating islands with F and J keycaps"></div><div class="titlePanel"><div class="titleLogo"><span class="logoTop">CHEZBURBER AND THE</span><span class="logoMain">LOST KEYS</span></div><div id="titleMenu"></div><p id="titleStudio">CHEZBURBER STUDIOS</p></div></div></div>
@@ -214,5 +267,5 @@ body.preview #certificate{display:block;background:#fffdf6;color:#183852;border:
 <div id="instructions"></div></div></dialog>
 <dialog id="panel"><h2 id="heading"></h2><p id="copy"></p><div id="film"><video id="coach" controls playsinline preload="metadata" aria-label="Posture and hand placement, illustrated with written instructions" src="coach.mp4"></video>
 <nav><button id="replay">Replay</button><select id="scene" aria-label="Jump to a video chapter"></select><button id="narrate" type="button">Narration</button></nav>
-<details id="notes"><summary>Read the steps</summary><ol id="steps"></ol></details></div><div id="opts"></div></dialog>
-<script src="art.js"></script><script src="crew.js"></script><script src="hands.js"></script><script src="midi.js"></script><script src="guard.js"></script><script src="profiles.js"></script><script src="audio.js"></script><script src="voice-manifest.js"></script><script src="voices.js"></script><script src="adventure.js"></script><script src="workshop.js"></script><script src="kingdom.js"></script><script src="rewards.js"></script><script src="learn.js"></script><script src="game.js"></script></html>
+<details id="notes"><summary>Read the steps</summary><ol id="steps"></ol></details></div><div id="statCard" hidden></div><div id="opts"></div></dialog>
+<script src="art.js"></script><script src="crew.js"></script><script src="hands.js"></script><script src="midi.js"></script><script src="guard.js"></script><script src="profiles.js"></script><script src="audio.js"></script><script src="voice-manifest.js"></script><script src="voices.js"></script><script src="adventure.js"></script><script src="workshop.js"></script><script src="kingdom.js"></script><script src="rewards.js"></script><script src="learn.js"></script><script src="race.js"></script><script src="game.js"></script></html>

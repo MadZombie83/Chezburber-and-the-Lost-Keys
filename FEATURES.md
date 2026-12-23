@@ -2,7 +2,7 @@
 
 **A typing adventure worth playing.** Chezburber and the Lost Keys turns keyboard practice into a side-scrolling adventure for children, families and classrooms.
 
-Developed by **Chezburber Studios**. This inventory describes **12.0.0 source**. See [screenshots](SCREENSHOTS.md) and [current Help](LostKeys-Help-12.0.0.md).
+Developed by **Chezburber Studios**. This inventory describes **12.4.0 source**. See [screenshots](SCREENSHOTS.md) and [current Help](LostKeys-Help-12.4.0.md).
 
 ## 1. Keyboard-first typing adventure
 
@@ -10,7 +10,10 @@ Developed by **Chezburber Studios**. This inventory describes **12.0.0 source**.
 - Read the text across the top. The gold block is the next keystroke; press Space when the gold highlight is blank.
 - Each correct keystroke moves the runner one tile. At five characters per word, scroll speed is WPM / 12 tiles per second.
 - Four tiles of initial lead give eight seconds at 6 WPM. Incorrect taps cost time and accuracy.
-- Six pace choices in typing school; optional automatic pace suggestions after clean wins or repeated losses.
+- Title screen gives one main door: **Play** starts the guided tutorial film as chapter 1 for a brand-new player, or continues Today’s practice for a returning player. **Explore** is greyed with “Finish your first route to explore” until a route is complete, then opens Keycap Kingdom. **Players**, **Options** and **About** form the small utility row.
+- Six pace choices for parents and teachers under **Options → Typing pace**; automatic pace suggestions after clean wins or repeated losses are the default path and appear as the first focused button on results.
+- Accuracy is the hero number: result and celebration screens show a large accuracy card with clean run and best streak, WPM is a small secondary stat, and progress reports put the accuracy heatmap and accuracy chart first with the WPM chart in a muted secondary box. WPM average and best stay in the Progress report and Parent dashboard.
+- **Sibling Race**: two runners, one keyboard, one shared text. Left racer types left-half (F-side) keys, right racer types right-half (J-side) keys; each correct key moves that racer’s runner one tile with the Adventure lead and scroll rules. Spaces do nothing; a key counts only on its own half and wrong-half keys do nothing. First to reach the key wins; both caught is a no-winner race; both are celebrated with accuracy and best streak. Setup picks a runner for each side (Crew art), optional profiles or Guest, and lower-stage difficulty for two named players or a Beginner/Explorer/Master picker for guests. Guest races never write saves; race history and key practice stats are saved only when two different named players opt in. Esc pauses both; reduced-motion and sound settings apply.
 - Crew of nine runners: Chezburber, Kernel Stix and Nuggy from the start, plus six companions unlocked by routes. Each companion has an automatic power.
 - **Adventure** mode adds dialogue with Next/Enter or Skip, moving roads, three boss shields on The Last Key and a group ending after all six keys are recovered. Jumps and lifts follow typing automatically.
 - Best route accuracy and runner choice use local browser storage when available.
@@ -22,7 +25,7 @@ Developed by **Chezburber Studios**. This inventory describes **12.0.0 source**.
 - **Today's practice** is a three-part daily session: a warm-up on weak keys and pairs, the next stage lesson, and a review passage from an earlier stage using current weak keys.
 - Personal practice blends recent error keys, weak pairs and easy successes into fresh words and sentences. It stays untimed.
 - A star is earned at 90% accuracy or better. Correct key mastery needs three separate days with six or more attempts and at least 90% accuracy each day.
-- Progress report shows stage progress, keyboard-shaped expected-key accuracy heatmap, dated WPM and accuracy charts with text equivalents, recent and partial attempts, focus-key response intervals, estimated active time and next lesson recommendation.
+- Progress report shows stage progress, keyboard-shaped expected-key accuracy heatmap, mastery, dated accuracy chart first and a visually secondary WPM chart, WPM average/best summary, accuracy-first recent and partial results, focus-key response intervals, estimated active time and next lesson recommendation.
 - Pauses and intervals over 15 seconds are excluded from active practice time.
 - Print certificate after earning the 12 core stars, plus a stage certificate when a stage is complete. Desktop opens a certificate preview with Print… and Save as PDF….
 
@@ -55,7 +58,7 @@ Developed by **Chezburber Studios**. This inventory describes **12.0.0 source**.
 ## 6. Family profiles, export and import
 
 - Local player profiles with a player chooser at startup after a second player is added.
-- Each profile remembers runner, route scores, unlocks, finished projects, workshop scores, typing school completion, kingdom, hand guide setting, pace, music volume, voices and rewards.
+- Each profile remembers runner, route scores, unlocks, finished projects, workshop scores, typing school completion, kingdom, hand guide visibility, letter-friendly font, left-handed mirrored guide, pace, music volume, voices and rewards.
 - **Export player** writes versioned JSON (`format: lostkeys-player`, version 1) for one selected player.
 - **Import player** validates size, version, name, unknown fields, scores, runner IDs, workshop records, tutor data, voice settings, rewards and plot data before writing anything.
 - Import preview shows nickname, routes, stars and builds. Duplicate names ask for a distinct nickname. Import writes to a fresh player ID and rolls back the new records on failure.
@@ -78,7 +81,7 @@ Developed by **Chezburber Studios**. This inventory describes **12.0.0 source**.
 - Ten original standard type-0 General MIDI tracks in `Soundtrack/`, also generated and played locally by a small browser FM synth.
 - Separate music volume and typing sound controls. Music starts on first interaction and pauses in menus.
 - Title, route and classroom themes; success and retry cues play once.
-- A 63-second posture and hand placement film with chapters, replay, written cues and a text alternative. Narration is optional device-local speech; no network audio or recorded voice files are bundled.
+- A 63-second posture and hand placement film with chapters, replay, written cues and a text alternative. It is chapter 1 of the guided tutorial for a fresh Play and stays reachable from **Options → Posture & hand placement** and Lessons. Narration is optional device-local speech; no network audio or recorded voice files are bundled.
 - Separate volume and mute per player in `voice.1`. Voices stay silent when muted or when no local voice exists.
 - Screen-reader-friendly text equivalents for charts and controls; keyboard-first navigation.
 
@@ -101,7 +104,7 @@ Developed by **Chezburber Studios**. This inventory describes **12.0.0 source**.
 ## 11. Controls, devices and scope
 
 - Physical keyboard required; on-screen keys and touch input remain as an aid but touch-only devices are not a target platform.
-- US QWERTY finger guide below the keyboard highlights assigned fingers and can be hidden. The game cannot detect actual finger placement.
+- US QWERTY finger guide below the keyboard highlights assigned fingers, can be hidden, and has a per-profile left-handed mirror toggle in Options that swaps the hands and labels left-to-right while keeping labels readable. A per-profile letter-friendly font option adds a local dyslexia-friendly font stack and wider spacing. The game cannot detect actual finger placement.
 - One runner is active at a time.
 - Linux desktop checked under Xvfb; Chrome file:// tested; physical Windows, Chromebook and printed-page checks remain open.
 - Source-available proprietary software under [LICENSE.txt](LICENSE.txt); third-party components remain under their own terms.

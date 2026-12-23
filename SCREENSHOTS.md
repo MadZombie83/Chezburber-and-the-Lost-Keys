@@ -1,8 +1,70 @@
 # Chezburber and the Lost Keys screenshots
 
-Gallery captured from **Chezburber and the Lost Keys 12.0.0** test builds using sample profiles and fictional test data. No private player names, real save files, PINs or personal information were used. The sample certificate uses the name **Alex**.
+Gallery from **Chezburber and the Lost Keys 12.4.0** and **12.0.0** test builds using sample profiles and fictional test data. No private player names, real save files, PINs or personal information were used. The sample certificate uses the name **Alex**.
 
-[Full feature list](FEATURES.md) · [Current Help](LostKeys-Help-12.0.0.md) · [README](README.md)
+[Full feature list](FEATURES.md) · [Current Help](LostKeys-Help-12.4.0.md) · [README](README.md)
+
+## 12.4.0 additions — simplified title, Sibling Race, accuracy-first, accessibility
+
+### New title screen (fresh player: one Play door, greyed Explore)
+
+![Chezburber and the Lost Keys: fresh title screen](docs/screenshots/12.4.0/01-title-fresh.png)
+
+### Returning player title (Play continues progress, Explore active after the first route)
+
+![Chezburber and the Lost Keys: returning title screen](docs/screenshots/12.4.0/02-title-returning.png)
+
+### Guided tutorial chapter 1 (posture and hand film)
+
+![Chezburber and the Lost Keys: guided tutorial chapter 1](docs/screenshots/12.4.0/03-tutorial-chapter-1.png)
+
+### Sibling Race setup, start, mid-race and finish
+
+![Sibling Race setup](docs/screenshots/12.4.0/04-race-setup.png)
+
+![Sibling Race start](docs/screenshots/12.4.0/05-race-start.png)
+
+![Sibling Race mid-race](docs/screenshots/12.4.0/06-race-mid.png)
+
+![Sibling Race finish](docs/screenshots/12.4.0/07-race-finish.png)
+
+### Route-complete celebration with accuracy card
+
+![Route celebration with accuracy card](docs/screenshots/12.4.0/08-celebration.png)
+
+### Progress report (accuracy heatmap and accuracy chart primary, WPM secondary)
+
+![Progress report accuracy-first](docs/screenshots/12.4.0/09-progress-report.png)
+
+### Options accessibility toggles
+
+![Options with letter-friendly font and left-handed mirror](docs/screenshots/12.4.0/10-options-accessibility.png)
+
+### Letter-friendly font and mirrored finger guide
+
+![Typing school with letter-friendly font and mirrored guide](docs/screenshots/12.4.0/11-easyread-mirrored-guide.png)
+
+## 12.4.0 classroom edition screens (local boundary)
+
+Classroom edition is off by default. The switch and its label stay behind the parent PIN in **Options → Adult controls**. When it is on, student screens hide **Parent dashboard** and **Delete player or saved data**; direct calls still ask for the PIN.
+
+### Adult controls with Classroom edition on (owner view)
+
+![Adult controls with Classroom edition on](docs/screenshots/12.4.0/12-classroom-adult-controls.png)
+
+### Student Options in Classroom edition (Parent dashboard and Delete hidden)
+
+![Student Options with Parent dashboard and Delete hidden](docs/screenshots/12.4.0/13-classroom-student-options.png)
+
+### Student Players list in Classroom edition (Delete hidden)
+
+![Student Players list with Delete hidden](docs/screenshots/12.4.0/14-classroom-players.png)
+
+### Student tries Adult controls: parent PIN gate
+
+![Parent PIN gate for Adult controls](docs/screenshots/12.4.0/15-classroom-pin-gate.png)
+
+## 12.0.0 gallery
 
 Click an image to open its full-size PNG. Desktop captures show the working interface at 1280–1440 pixels wide; mobile and landscape images show smaller browser viewports. The game is keyboard-first; small-screen captures are layout checks, not a promise that touch-only devices are supported.
 

@@ -53,7 +53,8 @@ async function main(){
   const url=pathToFileURL(path.join(__dirname,'LostKeys.html')).href;
   await send('Page.navigate',{url});await wait(600);
   await viewport(1280,720);
-  assert.equal(await run('titleOpen && !$("titleScreen").hidden && $("titleMenu").children.length===7'),true,'title page ready');
+  assert.equal(await run('titleOpen && !$("titleScreen").hidden && $("titleMenu").children.length===5'),true,'title page ready');
+  assert.equal(await run(`(()=>{const m=$('titleMenu');return m.children[0].className==='play'&&m.children[0].textContent.startsWith('▶ Play')&&m.children[1].disabled===true&&m.children[1].textContent.includes('Finish your first route to explore')&&!m.children[0].textContent.includes('WPM')})()`),true,'fresh title has one Play door, greyed Explore and no WPM');
   // Helper: check dialog fits and every button can be scrolled into view; catches new overflow and clipping.
   const auditDialog=async(label)=>{
    const bad=await run(`(()=>{
@@ -78,7 +79,7 @@ async function main(){
    await viewport(w,h);
    const over=await run(`(()=>{const s=$('titleScreen');return {sw:document.documentElement.scrollWidth,iw:innerWidth,tsw:s.scrollWidth,tcw:s.clientWidth,menu:document.querySelector('#titleMenu').getBoundingClientRect().toJSON(),first:$('titleMenu').children[0].getBoundingClientRect().toJSON()}})()`);
    assert(over.sw<=over.iw+1,`title page horizontal overflow at ${w}x${h}: ${over.sw}`);
-   assert(over.first.top>=-1&&over.first.bottom<=h+1,`title Play now visible at ${w}x${h}: ${JSON.stringify(over.first)}`);
+   assert(over.first.top>=-1&&over.first.bottom<=h+1,`title Play visible at ${w}x${h}: ${JSON.stringify(over.first)}`);
    await run('optionsMenu()');await auditDialog('Options');await run('$("panel").close()');
    await run('map()');await auditDialog('Lessons map');await run('$("panel").close()');
    await run('tutor.menu()');await auditDialog('Practice menu');await run('$("panel").close()');

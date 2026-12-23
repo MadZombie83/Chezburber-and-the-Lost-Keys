@@ -1,7 +1,7 @@
 {
   "name": "chezburber-lost-keys",
   "productName": "Chezburber and the Lost Keys",
-  "version": "12.0.0",
+  "version": "12.4.0",
   "description": "Chezburber and the Lost Keys, a typing adventure game.",
   "main": "main.js",
   "private": true,

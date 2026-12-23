@@ -29,7 +29,7 @@ const music=(()=>{
    source.connect(bus);started=ac.currentTime;source.start(0,offset);
   }catch{stop();unlocked=false}
  }
- const want=()=>typeof titleOpen!=='undefined'&&titleOpen?9:(mode==='end'||mode==='built')?-1:training?0:level+1;
+ const want=()=>typeof titleOpen!=='undefined'&&titleOpen?9:(mode==='end'||mode==='built')?-1:mode==='race'?1:training?0:level+1;
  function sync(){
   if(document.hidden||$('panel').open){stop();return}
   play(want())

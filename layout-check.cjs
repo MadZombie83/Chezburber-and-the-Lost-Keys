@@ -85,7 +85,7 @@ async function main(){
   }
   for(const mode of ['today','school']){
    if(mode==='school')await run(`reset(true,0);'school'`);
-   else await run(`showTitle();$('titleMenu').children[0].onclick();'today'`);
+   else await run(`showTitle();tutor.today();'today'`);
    for(const H of heights)for(const W of widths)await check(mode,W,H,false);
    for(const [W,H] of narrows)await check(mode,W,H,false);
    for(const [W,H] of shorts)await check(mode,W,H,false);

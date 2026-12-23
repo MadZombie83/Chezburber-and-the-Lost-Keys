@@ -64,7 +64,7 @@ function buildClock(){
  const time=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
  $('team').textContent=job.done?'★ Complete':job.failed?'Try again':time+' left';
  const s=job.score||timedStats();
- $('score').textContent=job.done&&!job.limit?'Gallery':s.wpm+' WPM  ·  '+s.accuracy+'%';
+ $('score').textContent=job.done&&!job.limit?'Gallery':s.accuracy+'% accuracy  ·  '+s.wpm+' WPM';
  $('blocks').textContent=placed()+' / '+job.blocks.length+' blocks';
 }
 function buildUI(){
@@ -97,7 +97,7 @@ function showPage(){
 }
 const placed=()=>job?Math.min(job.blocks.length-(job.done?0:1),Math.floor(job.blocks.length*n/projects[job.i][2].length)):0;
 function failedMenu(){
- dialog(elapsed>=job.deadline?'Time’s up':'Speed goal missed',n+' of '+text().length+' keys • '+job.score.wpm+' WPM • '+job.score.accuracy+'% accuracy. Finish before time runs out at '+job.goal+' WPM or faster to unlock this build.',[
+ dialog(elapsed>=job.deadline?'Time’s up':'Speed goal missed',job.score.accuracy+'% accuracy · '+n+' of '+text().length+' keys · '+job.score.wpm+' WPM. Finish before time runs out at '+job.goal+' WPM or faster to unlock this build.',[
  ['Try again',()=>build(job.i,job.limit)],['Choose a time',()=>timers(job.i)],['Other builds',workshop],['Typing school',()=>reset(true,0)]])
 }
 function failBuild(){

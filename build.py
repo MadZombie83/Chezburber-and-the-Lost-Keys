@@ -4,7 +4,7 @@ import shutil
 
 root = Path(__file__).resolve().parent
 s = (root / 'index.html').read_text()
-for f in ['art.js','crew.js','hands.js','midi.js','guard.js','profiles.js','audio.js','voice-manifest.js','voices.js','adventure.js','workshop.js','kingdom.js','rewards.js','learn.js','game.js']:
+for f in ['art.js','crew.js','hands.js','midi.js','guard.js','profiles.js','audio.js','voice-manifest.js','voices.js','adventure.js','workshop.js','kingdom.js','rewards.js','learn.js','race.js','game.js']:
  s = s.replace('<script src="' + f + '"></script>', '<script>' + (root / f).read_text() + '</script>')
 s = s.replace('duo.jpg', 'data:image/jpeg;base64,' + b64encode((root / 'duo.jpg').read_bytes()).decode())
 s = s.replace('url(title.jpg)', 'url(data:image/jpeg;base64,' + b64encode((root / 'title.jpg').read_bytes()).decode() + ')')

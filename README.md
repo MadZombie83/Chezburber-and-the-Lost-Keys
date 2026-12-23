@@ -4,9 +4,9 @@ Developed by **Chezburber Studios**. Support: **chezburbermerch@gmail.com**.
 
 A keyboard-first typing adventure with six routes, 21 lessons and an offline desktop app. No accounts or server are required.
 
-[Full feature list](FEATURES.md) · [Screenshot gallery](SCREENSHOTS.md) · [Current Help](LostKeys-Help-12.0.0.md) · [Download 12.0.0](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.0.0)
+[Full feature list](FEATURES.md) · [Screenshot gallery](SCREENSHOTS.md) · [Current Help](LostKeys-Help-12.4.0.md) · [Download 12.0.0](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.0.0)
 
-[![Chezburber and the Lost Keys title screen](docs/screenshots/12.0.0/01-title-screen.png)](SCREENSHOTS.md)
+[![Chezburber and the Lost Keys title screen](docs/screenshots/12.4.0/01-title-fresh.png)](SCREENSHOTS.md)
 
 ## Download
 
@@ -27,7 +27,7 @@ Build the standalone edition, then open `LostKeys.html` in a modern browser:
 python3 build.py
 ```
 
-The standalone edition embeds the supplied Chezburber and Nuggy reference artwork and runs offline. The Crew menu changes the active runner. Lessons opens any route. Use Esc to pause. Choose the pace in typing school. Read the text across the top of the screen. Press Space when the gold highlight is blank. Each correct keystroke moves the runner one tile. At five characters per word, the scrolling rate is WPM / 12 tiles per second. Four tiles of initial lead give eight seconds at 6 WPM. Incorrect taps cost time and accuracy. Best route accuracy and runner choice use browser storage when available.
+The standalone edition embeds the supplied Chezburber and Nuggy reference artwork and runs offline. The Crew menu changes the active runner. Lessons opens any route. Use Esc to pause. On the title screen, **Play** starts the guided tutorial film for a brand-new player or continues Today’s practice for a returning player. **Explore** opens Keycap Kingdom after the first route. **Sibling Race** in Options or Lessons is a two-player, one-keyboard race. The pace auto-suggestion is the default path after clean wins or repeated losses; manual pace choice lives in **Options → Typing pace**. Options also has a per-profile letter-friendly font and a left-handed mirrored finger guide. Read the text across the top of the screen. Press Space when the gold highlight is blank. Each correct keystroke moves the runner one tile. At five characters per word, the scrolling rate is WPM / 12 tiles per second. Four tiles of initial lead give eight seconds at 6 WPM. Incorrect taps cost time and accuracy. Accuracy and streaks lead results and reports; WPM is secondary in results and prominent in the Parent dashboard and report. Best route accuracy and runner choice use browser storage when available.
 
 ## License
 
@@ -35,7 +35,7 @@ Lost Keys-original code and materials are **source-available proprietary softwar
 
 ## Current version
 
-Current source: **12.0.0**. The standalone HTML, Linux desktop app/AppImage and Windows zip are built from this source. The built packages are on the [12.0.0 GitHub release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.0.0). The Windows zip was built on Linux and has not been run on a real Windows computer. This repository contains the local Classroom boundary only; it does not include a hosted classroom edition with teacher accounts or a class server. See [CHANGELOG.md](CHANGELOG.md) and [LostKeys-Help-12.0.0.md](LostKeys-Help-12.0.0.md).
+Current source: **12.4.0**. Build the current standalone HTML with `python3 build.py` and rebuild the desktop packages in `desktop/dist` with `npm run dist` and `npm run dist:win` in `desktop`. The published ready-made Linux and Windows packages remain on the [12.0.0 GitHub release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.0.0). The Windows zip was built on Linux and has not been run on a real Windows computer. This repository contains the local Classroom boundary only; it does not include a hosted classroom edition with teacher accounts or a class server. See [CHANGELOG.md](CHANGELOG.md) and [LostKeys-Help-12.4.0.md](LostKeys-Help-12.4.0.md).
 
 ## Questions and bug reports
 
@@ -145,7 +145,7 @@ The plot, letter count and school award are stored locally in lostkeys.kingdom.1
 
 ## Posture and hands
 
-Choose Posture & hands in typing school or Lessons → Posture & hand placement anywhere in the game. The 63-second silent video includes written cues, chapter selection, replay and a text alternative. Return to game preserves the current attempt. Start typing school starts fresh at F and J. The game cannot check a child's posture.
+For a brand-new player, **Play** opens the posture and hand film as chapter 1 of the typing tutorial. Later, open it from **Options → Posture & hand placement**, Lessons or Posture & hands in typing school. The 63-second film includes written cues, chapter selection, replay and a text alternative. Start typing school starts fresh at F and J; Back returns to where the film was opened. The game cannot check a child's posture.
 
 The seated position follows OSHA's computer workstation guidance at https://www.osha.gov/etools/computer-workstations/positions and https://www.osha.gov/etools/computer-workstations/components/keyboards. Adjust the setup for the child's comfort.
 
@@ -182,7 +182,7 @@ Select Practice from typing school or use Lessons → Practice with Chezburber. 
 | Architect | 3 | Longer paragraphs (use Builder’s Workshop for timed paragraphs) |
 | Master | 3 | Advanced passages and endurance |
 
-The first twelve lessons keep their original order and names, so stars from older saves stay valid. Each lesson earns a star at 90% accuracy. **Today’s practice** is the daily session. It has three short parts: a warm-up on weak keys and pairs, the next stage lesson, and a review passage from an earlier stage that uses current weak keys. Start it from **Continue**, **Play now** on the title page, the first item in the Practice menu, or **Start Today’s practice** on the Rewards daily challenge card. A short dialog opens between parts. The lesson part earns stars and saves the next lesson. The Practice menu still lists every lesson under its stage heading with a star or best score. Personal practice chooses up to three keys and two letter pairs based on recent errors and slow responses. It stays untimed.
+The first twelve lessons keep their original order and names, so stars from older saves stay valid. Each lesson earns a star at 90% accuracy. **Today’s practice** is the daily session. It has three short parts: a warm-up on weak keys and pairs, the next stage lesson, and a review passage from an earlier stage that uses current weak keys. Start it from **Continue**, **Play** on the title page for a returning player, the first item in the Practice menu, or **Start Today’s practice** on the Rewards daily challenge card. A short dialog opens between parts. The lesson part earns stars and saves the next lesson. The Practice menu still lists every lesson under its stage heading with a star or best score. Personal practice chooses up to three keys and two letter pairs based on recent errors and slow responses. It stays untimed.
 
 Mastery lasts over several days. A key is **mastered** after three separate days with at least six attempts and 90% accuracy or better each day, while it is not weak now. **Under review** lists current weak keys and the letters of weak pairs. A mastered key returns to review if it becomes weak. The Progress report and Parent dashboard show mastered and under review keys. Mastery is saved per player in `tutor.1` and included in Export/Import.
 

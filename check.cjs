@@ -25,20 +25,27 @@ map();$('opts').children[0].onclick();$('opts').children[0].onclick();assert(tra
 showTitle();
 // Title page and menu open first, close on a choice, and reopen from the pause menu.
 assert(titleOpen&&$('titleScreen').hidden===false&&$('game').hidden===true);
-assert.equal($('titleMenu').children.length,7);
-assert($('titleMenu').children[0].textContent.includes('Play now')&&$('titleMenu').children[0].children[0].textContent.includes('Today’s practice'));
-assert($('titleMenu').children.find(b=>b.textContent.includes('Explore')).children[0].textContent.includes('0 / 6 keys'));
-assert($('titleMenu').children.at(-1).textContent==='About');
+assert.equal($('titleMenu').children.length,5);
+const playBtn=$('titleMenu').children[0],expBtn=$('titleMenu').children[1];
+assert(playBtn.className==='play'&&playBtn.textContent.startsWith('▶ Play'),'big primary Play button');
+assert(playBtn.children[0].textContent.includes('Start typing school')&&playBtn.children[0].textContent.includes('Gearworks')&&playBtn.children[0].textContent.includes('Beginner')&&!playBtn.textContent.includes('WPM'),playBtn.textContent);
+assert(expBtn.disabled===true&&expBtn.className==='explore locked'&&expBtn.children[0].textContent.includes('Finish your first route to explore'),expBtn.textContent);
+assert.equal($('titleMenu').children.at(-1).textContent,'About');
 assert($('titleMenu').children.find(b=>b.textContent.includes('Players')).textContent.includes('Players · '));
-$('titleMenu').children[1].onclick();assert(!titleOpen&&$('titleScreen').hidden&&!$('game').hidden&&training&&step===0);
+// Fresh Play opens the guided tutorial film as chapter 1; chapter 2 starts typing school.
+playBtn.onclick();assert(titleOpen&&$('panel').open&&$('panel').className==='coaching'&&playing);
+assert.equal($('heading').textContent,'Typing tutorial · Posture & hand placement');
+assert.equal($('opts').children[0].textContent,'Start typing school');assert($('opts').children[0].children[0].textContent.includes('Chapter 2'));
+$('opts').children[0].onclick();assert(!titleOpen&&$('titleScreen').hidden&&!$('game').hidden&&training&&step===0&&!playing);
 reset(false,1);pause();assert($('opts').children.some(b=>b.textContent==='Main menu'));
 $('opts').children.find(b=>b.textContent==='Main menu').onclick();assert(titleOpen&&!$('titleScreen').hidden&&$('game').hidden);
-assert($('titleMenu').children[0].children[0].textContent.includes('Today’s practice'));
-$('titleMenu').children[1].onclick();assert(!titleOpen&&$('titleScreen').hidden&&training&&step===0);
+assert($('titleMenu').children[0].children[0].textContent.includes('Start typing school'));
+$('titleMenu').children[0].onclick();assert(titleOpen&&$('panel').className==='coaching'&&$('opts').children[0].textContent==='Start typing school');
+$('opts').children[0].onclick();assert(!titleOpen&&$('titleScreen').hidden&&training&&step===0);
 // Options and About open from the title page and keep the title page underneath.
 showTitle();$('titleMenu').children.find(b=>b.textContent==='Options').onclick();
 assert($('panel').open&&$('heading').textContent==='Options');
-for(const label of ['Music & sound','Rewards & wardrobe','Lessons & routes','Builder’s Workshop','Change runner','Exit game'])assert($('opts').children.some(b=>b.textContent.startsWith(label)));
+for(const label of ['Music & sound','Rewards & wardrobe','Typing tutorial','Posture & hand placement','Lessons & routes','Builder’s Workshop','Change runner','Exit game'])assert($('opts').children.some(b=>b.textContent.startsWith(label)));
 $('panel').close();$('titleMenu').children.find(b=>b.textContent==='About').onclick();
 assert($('panel').open&&$('heading').textContent.startsWith('About'));$('panel').close();
 // Escape on the title page asks for confirmation before exit.
@@ -471,6 +478,18 @@ console.log('Pass: player export, import round-trip, preview, duplicate rename, 
  let txt=repC.run(`txtOf($('opts').children[0])`);
  assert(txt.includes('WPM chart')&&txt.includes('Accuracy chart'),'charts');
  assert(txt.includes('WPM chart by date')&&txt.includes('Accuracy chart by date')&&txt.includes('30 WPM')&&txt.includes('98%'),'text equivalents: '+txt.slice(-500));
+ // Accuracy is primary: the heatmap, mastery and accuracy chart come before the secondary WPM chart.
+ const boxes=repC.run(`[...$('opts').children[0].children].filter(el=>String(el.className).includes('chartBox')).map(el=>({cls:el.className,txt:txtOf(el)}))`);
+ assert.equal(boxes.length,2);
+ assert(boxes[0].txt.includes('Accuracy chart')&&!boxes[0].cls.includes('secondary'),'accuracy chart first and primary: '+JSON.stringify(boxes));
+ assert(boxes[1].txt.includes('WPM chart')&&boxes[1].cls.includes('secondary'),'WPM chart second and visually secondary: '+JSON.stringify(boxes));
+ assert(txt.includes('Typing speed · average 31 WPM · best 41 WPM · secondary to accuracy'),'WPM summary line: '+txt.slice(0,1200));
+ const kidTxts=repC.run(`[...$('opts').children[0].children].map(el=>txtOf(el))`);
+ const heatAt=kidTxts.findIndex(s=>s.includes('Key accuracy')||/R\s*C\s*V/.test(s)),accChartAt=kidTxts.findIndex(s=>s.includes('Accuracy chart')&&s.includes('Accuracy chart by date')),wpmChartAt=kidTxts.findIndex(s=>s.includes('WPM chart')&&s.includes('WPM chart by date'));
+ assert(heatAt>=0&&heatAt<accChartAt&&accChartAt<wpmChartAt,'heatmap, accuracy chart, then WPM chart order: '+[heatAt,accChartAt,wpmChartAt]);
+ const resultRow=repC.run(`(() => { const walk=el=>{ if(String(el.className).includes('resultBar'))return el; for(const c of el.children){const r=walk(c);if(r)return r} }; return txtOf(walk($('opts').children[0])) })()`);
+ assert(resultRow.includes('% correct')&&!resultRow.includes('WPM'),'completed result row leads with accuracy: '+resultRow);
+ assert(txt.includes('WPM · 30 · secondary stat'),'WPM is a separate secondary line: '+txt.slice(-700));
  assert(!txt.includes('null WPM'),'WPM chart leaves out results without a speed: '+txt.slice(-500));
  assert(txt.includes('Short starter')&&txt.includes('Short drill'),'completed list still names a short drill without a speed');
  assert(txt.includes('Practice time · 3m 5s'),'practice time');
@@ -560,6 +579,8 @@ console.log('Pass: player export, import round-trip, preview, duplicate rename, 
   const dash=txtOf(D.nodes.opts.children[0]);
   assert(dash.includes('Alpha · 1/21 stars · 2/6 routes · 1m 30s active · 90% accuracy'),dash);
   assert(dash.includes('Beta · 4/21 stars · 3/6 routes · 3m 20s active · 20% accuracy'),dash);
+  assert(dash.includes('Alpha · 1/21 stars · 2/6 routes · 1m 30s active · 90% accuracy · WPM average 20 · best 20'),dash);
+  assert(dash.includes('Beta · 4/21 stars · 3/6 routes · 3m 20s active · 20% accuracy · WPM average 14 · best 14'),dash);
   assert(dash.includes('Next · Beginner · school lesson 2 · Reach inward'),dash);
   assert(dash.includes('Next · Apprentice · school lesson 4 · Top row right'),dash);
   const isBtn=el=>typeof el.onclick==='function';
@@ -570,6 +591,7 @@ console.log('Pass: player export, import round-trip, preview, duplicate rename, 
   const alphaText=txtOf(D.nodes.opts.children[0]);
   assert(alphaText.includes('Beginner 1/3')&&alphaText.includes('Apprentice 0/4'),alphaText.slice(0,300));
   assert(alphaText.includes('Recommended · Beginner · school lesson 2 · Reach inward'),alphaText.slice(0,200));
+ assert(alphaText.includes('Typing speed · average 20 WPM · best 20 WPM · secondary to accuracy'),alphaText.slice(0,700));
   assert(![...D.nodes.opts.children].some(el=>isBtn(el)&&el.textContent==='Personal practice'),'read-only report has no practice button');
   D.run(`$('panel').close()`);
   D.run('tutor.report()');
@@ -980,7 +1002,7 @@ console.log('Pass: delete players, reset single player data, erase all saved dat
  AT.run(`tick(last+300);tutor.note('f',true);tick(last+20000);tutor.note('f',true);tick(last+300);tutor.note('f',true)`);
  const atSave=JSON.parse(AT.data.get('tutor.1'));
  assert(Math.abs(atSave.seconds-0.3)<0.01,'active time excludes a break over 15 seconds: '+atSave.seconds);
- const W=m2boot({}, {Date:fakeDate(fixedDate)});
+ const W=m2boot({'tutor.1':JSON.stringify({keys:{},pairs:{},history:[{title:'Old drill',accuracy:95,speed:20,win:true,date:1700000000000,kind:'drill'}],next:0,best:{},seconds:0,pace:{},tips:{}})}, {Date:fakeDate(fixedDate)});
  W.run(`showTitle();$('titleMenu').children[0].onclick()`);
  assert(W.run(`!titleOpen&&training&&step===6&&!$('game').hidden`));
  assert.deepEqual(W.run(`tutor.session().parts`),['warmup','lesson','review']);
@@ -1209,3 +1231,363 @@ console.log('Pass: delete players, reset single player data, erase all saved dat
  }
 }
 console.log('Pass: Today practice warm-up, lesson and review, title, Continue, menu and daily challenge entry points, lasting mastery over days, weak-key review and report and dashboard mastery');
+// Sibling Race: balanced text, split-key routing, wrong-half keys, pauses, win/both-caught, guests and opt-in profiles.
+{
+ const txtOf=el=>[el.textContent||'',...(el.children||[]).map(txtOf)].join(' ');
+ const R0=m2boot();
+ for(const lvl of ['beginner','explorer','master']){
+  const left=R0.run(`race.keysFor(race.passage(${JSON.stringify(lvl)}),'left')`),right=R0.run(`race.keysFor(race.passage(${JSON.stringify(lvl)}),'right')`);
+  assert(left.length>0&&left.length===right.length,`${lvl} passage balanced: ${left.length} left vs ${right.length} right`);
+ }
+ R0.run(`showTitle();optionsMenu()`);
+ assert([...R0.nodes.opts.children].some(b=>typeof b.onclick==='function'&&b.textContent.startsWith('Sibling Race')),'Options has Sibling Race');
+ R0.run(`$('panel').close();map()`);
+ assert([...R0.nodes.opts.children].some(b=>typeof b.onclick==='function'&&b.textContent.startsWith('Sibling Race')),'Lessons map has Sibling Race');
+ R0.run(`$('panel').close()`);
+ const G=m2boot();
+ G.run(`localStorage.setItem('tutor.1',JSON.stringify({keys:{j:{hits:7,total:10,recent:[1,1,1,1,1,1,1,0,0,0],delay:9,samples:4}},pairs:{},history:[],next:0,best:{},seconds:12,pace:{},tips:{},mastery:{j:{days:{'2026-12-20':{hits:7,total:10}}}}}))`);
+ const beforeTutor=G.data.get('tutor.1'),beforeKeys=[...G.data.keys()].sort().join('|');
+ G.run(`race.open()`);
+ assert.equal(G.nodes.heading.textContent,'Sibling Race · Two players, one keyboard');
+ assert.equal(G.run(`race.setupInfo().optIn`),false);
+ assert.equal(G.run(`race.setupInfo().left.profileId`),null,'left starts as Guest');
+ assert.equal(G.run(`race.setupInfo().right.profileId`),null,'right starts as Guest');
+ assert.equal(G.run(`race.toggleOptIn()`),false,'guests cannot opt in');
+ assert.equal(G.run(`race.toggleOptIn()`),false);
+ assert.equal(G.run(`race.setLevel('explorer')`),true);assert.equal(G.run(`race.setupInfo().level`),'explorer');
+ G.run(`race.setLevel('beginner')`);
+ assert.equal(G.run(`race.setRunner('left',4)`),true);
+ G.run(`race.start({level:'beginner',left:{runner:4,profileId:null},right:{runner:2,profileId:null},optIn:true})`);
+ let s=G.run(`race.snapshot()`);
+ assert.equal(s.left.runner,4);assert.equal(s.right.runner,2);
+ assert.equal(s.left.total,s.right.total,'both racers have the same key count');
+ assert.equal(s.optIn,false,'guest race never records');
+ assert.equal(s.countdown,3);
+ G.run(`race.press('f')`);s=G.run(`race.snapshot()`);assert.equal(s.left.n,0,'keys do nothing during the countdown');
+ G.run(`race.tick(3.1);race.tick(0.1)`);
+ s=G.run(`race.snapshot()`);assert(s.countdown===0&&s.clock>0);
+ const leftKeys=G.run(`race.keysFor(race.passage('beginner'),'left').map(k=>k.ch)`);
+ const rightKeys=G.run(`race.keysFor(race.passage('beginner'),'right').map(k=>k.ch)`);
+ let sl=G.run(`race.snapshot().left`),sr=G.run(`race.snapshot().right`);
+ G.run(`race.press(${JSON.stringify(rightKeys[sr.n])})`);
+ let s2=G.run(`race.snapshot()`);
+ assert.equal(s2.left.n,sl.n,'right-half key does not move left racer');
+ assert.equal(s2.right.n,sr.n+1,'right-half key moves right racer when it matches');
+ sl=G.run(`race.snapshot().left`);sr=G.run(`race.snapshot().right`);
+ const wrongLeft=leftKeys.find(k=>k!==leftKeys[sl.n]);
+ G.run(`race.press(${JSON.stringify(wrongLeft)})`);
+ s2=G.run(`race.snapshot()`);
+ assert.equal(s2.left.n,sl.n,'wrong own-half key does not move left racer');
+ assert.equal(s2.right.n,sr.n,'left-half key does nothing to right racer');
+ assert.equal(s2.left.lead,sl.lead,'wrong key costs no ground');
+ assert(s2.left.accuracy<100,'wrong own-half key lowers only that racer accuracy');
+ assert.equal(s2.right.accuracy,sr.accuracy);
+ sl=G.run(`race.snapshot().left`);sr=G.run(`race.snapshot().right`);
+ const wrongRight=rightKeys.find(k=>k!==rightKeys[sr.n]);
+ G.run(`race.press(${JSON.stringify(wrongRight)})`);
+ s2=G.run(`race.snapshot()`);
+ assert.equal(s2.left.n,sl.n,'right-half key does nothing to left racer');assert.equal(s2.left.accuracy,sl.accuracy);assert.equal(s2.left.lead,sl.lead);
+ assert.equal(s2.right.n,sr.n,'right racer does not move on a wrong own-half key');
+ sl=G.run(`race.snapshot().left`);sr=G.run(`race.snapshot().right`);
+ G.run(`race.press(' ')`);
+ s2=G.run(`race.snapshot()`);
+ assert.equal(s2.left.attempts,sl.attempts);assert.equal(s2.right.attempts,sr.attempts,'Space does nothing for both racers');
+ G.run(`const beforePause=race.snapshot();pause()`);
+ assert.equal(G.nodes.heading.textContent,'Race paused');
+ assert.deepEqual(G.nodes.opts.children.map(b=>b.textContent),['Resume','Restart race','New race','Main menu','Exit game']);
+ G.run(`race.tick(5)`);
+ const paused=G.run(`race.snapshot()`);
+ assert.equal(paused.clock,G.run(`beforePause.clock`),'pause freezes the race clock');
+ assert.equal(paused.left.scroll,G.run(`beforePause.left.scroll`));
+ G.run(`$('opts').children[0].onclick()`);
+ assert.equal(G.nodes.panel.open,false);assert.equal(G.run(`race.snapshot().left.scroll`),G.run(`beforePause.left.scroll`));
+ let gk=G.run(`race.snapshot().left.n`);
+ for(let i=sl.n;i<leftKeys.length;i++){
+  if(i===sl.n&&gk>0)break;
+  G.run(`race.tick(0.2);race.press(${JSON.stringify(leftKeys[i])})`);
+ }
+ if(!G.run(`race.snapshot().ended`)){for(let i=G.run(`race.snapshot().left.n`);i<leftKeys.length;i++)G.run(`race.tick(0.1);race.press(${JSON.stringify(leftKeys[i])})`)}
+ s=G.run(`race.snapshot()`);
+ assert.equal(s.ended,true,'left racer finished');assert.equal(s.won,true);assert.equal(s.winner,'left');assert.equal(s.left.done,true);assert.equal(s.left.n,s.left.total);
+ assert.equal(G.nodes.heading.textContent.includes('reaches the key'),true,G.nodes.heading.textContent);
+ const copy=G.nodes.copy.textContent;
+ assert(/both runners/i.test(copy)&&!/loser|lost/i.test(copy),copy);
+ const optText=txtOf(G.nodes.opts.children[0]);
+ assert(optText.includes(s.left.accuracy+'%')&&optText.includes(s.right.accuracy+'%'),'both accuracies shown: '+optText);
+ assert(optText.includes('WPM'),'WPM stays as a secondary stat: '+optText);
+ assert(!G.data.has('lostkeys.players.1'),'guest race does not create profiles');
+ assert.equal(G.data.get('tutor.1'),beforeTutor,'guest race leaves tutor save untouched');
+ assert.equal([...G.data.keys()].sort().join('|'),beforeKeys,'guest race writes no save keys');
+ // Reduced-motion paint and muted sound settings work while racing.
+ G.run(`rewards.setReduced(true);aud=false;race.paint(1000);race.tick(0.05)`);
+ assert.equal(G.run('rewards.reduced()'),true);
+ G.run(`rewards.setReduced(false);aud=true;race.paint(1000)`);
+ assert.equal([...G.data.keys()].filter(k=>k!=='lostkeys.rewards.1').sort().join('|'),beforeKeys,'later race actions add no save keys');
+ const again=[...G.nodes.opts.children].find(b=>typeof b.onclick==='function'&&b.textContent==='Race again');assert(again);
+ again.onclick();
+ s=G.run(`race.snapshot()`);
+ assert.equal(s.ended,false);assert.equal(s.left.n,0);assert.equal(s.right.n,0);assert.equal(s.countdown,3);
+ G.run(`race.tick(3.1);race.tick(9)`);
+ s=G.run(`race.snapshot()`);
+ assert.equal(s.ended,true);assert.equal(s.won,false);assert.equal(s.winner,null);
+ assert.equal(G.nodes.heading.textContent,'Great race!');
+ assert(/both/i.test(G.nodes.copy.textContent),G.nodes.copy.textContent);
+ assert.equal(G.data.get('tutor.1'),beforeTutor,'guest no-winner race leaves saves untouched');
+ assert.equal(G.run('race.finished()'),true);
+ assert([...G.nodes.opts.children].some(b=>typeof b.onclick==='function'&&b.textContent==='Back to title'),'result has Back to title');
+ // Escape on the race result dialog returns to the title instead of dead-ending an ended race.
+ G.run(`$('panel').oncancel({preventDefault(){}})`);
+ assert.equal(G.nodes.panel.open,false,'Escape closes the race result dialog');
+ assert.equal(G.run(`titleOpen`),true,'Escape on race results returns to title');assert.equal(G.run(`race.active`),false);
+ assert.equal(G.nodes.titleScreen.hidden,false);assert.equal(G.nodes.game.hidden,true);
+ console.log('Pass: Sibling Race split-key routing, wrong-half keys, neutral Space, pause, win, both-caught, race again and guest saves untouched');
+ const P=m2boot({
+  'lostkeys.players.1':JSON.stringify({active:'original',list:[{id:'original',name:'Alex'},{id:'px1',name:'Sam'}]}),
+  'tutor.1':JSON.stringify({keys:{},pairs:{},history:[],next:7,best:Object.fromEntries(['0','1','12','2','3','4','5','6'].map(i=>[i,95])),seconds:40}),
+  'lostkeys.px1.tutor.1':JSON.stringify({keys:{},pairs:{},history:[],next:21,best:Object.fromEntries([...Array(21)].map((_,i)=>[i,95])),seconds:80})
+ });
+ P.run(`race.open()`);
+ assert.equal(P.run(`race.autoStage()`),null,'guests have no auto stage');
+ assert.equal(P.run(`race.setProfile('left','original')`),true);
+ assert.equal(P.run(`race.setProfile('right','px1')`),true);
+ let info=P.run(`race.setupInfo()`);
+ assert.equal(info.auto,'Explorer');assert.equal(info.level,'explorer','lower stage Explorer picks Explorer text');
+ assert.equal(info.optIn,false,'profiles do not opt in by default');
+ assert.equal(P.run(`race.toggleOptIn()`),true);
+ assert.equal(P.run(`race.setupInfo().optIn`),true);
+ P.run(`race.setProfile('right',null)`);assert.equal(P.run(`race.setupInfo().optIn`),false);
+ assert.equal(P.run(`race.setProfile('right','px1')`),true);P.run(`race.toggleOptIn()`);
+ assert.equal(P.run(`race.setupInfo().optIn`),true);
+ P.run(`(()=>{const c=race.setupInfo();c.optIn=true;race.start(c)})()`);
+ const keysR=P.run(`race.keysFor(race.passage('explorer'),'right').map(k=>k.ch)`);
+ const keysL=P.run(`race.keysFor(race.passage('explorer'),'left').map(k=>k.ch)`);
+ P.run(`race.tick(3.1)`);
+ for(let i=0;i<3;i++)P.run(`race.tick(0.1);race.press(${JSON.stringify(keysL[i])})`);
+ for(const k of keysR)P.run(`race.tick(0.2);race.press(${JSON.stringify(k)})`);
+ const ps=P.run(`race.snapshot()`);
+ assert.equal(ps.winner,'right');assert.equal(ps.optIn,true);
+ const leftSave=JSON.parse(P.data.get('tutor.1')),rightSave=JSON.parse(P.data.get('lostkeys.px1.tutor.1'));
+ const lh=leftSave.history.at(-1),rh=rightSave.history.at(-1);
+ assert.equal(lh.kind,'race');assert.equal(rh.kind,'race');
+ assert(lh.title.startsWith('Sibling Race · Explorer')&&rh.title.startsWith('Sibling Race · Explorer'),JSON.stringify({lh,rh,info,ps}));
+ assert.equal(lh.win,false);assert.equal(rh.win,true);
+ assert.equal(rh.accuracy,100);assert(rh.speed>0,'WPM is recorded for opted-in races');
+ assert(leftSave.mastery&&Object.keys(leftSave.mastery).length>0,'left profile gets race key stats when opted in');
+ assert(rightSave.mastery&&Object.keys(rightSave.mastery).length>0,'right profile gets race key stats when opted in');
+ P.run(`$('panel').close();tutor.report()`);
+ const rtxt=txtOf(P.nodes.opts.children[0]);
+ assert(rtxt.includes('Sibling Race · Explorer'),'race history appears in the report');
+ P.run(`$('panel').close()`);
+ const Q=m2boot({'lostkeys.players.1':JSON.stringify({active:'original',list:[{id:'original',name:'Alex'},{id:'px1',name:'Sam'}]}),
+  'tutor.1':JSON.stringify({keys:{},pairs:{},history:[],next:0,best:{},seconds:1}),
+  'lostkeys.px1.tutor.1':JSON.stringify({keys:{},pairs:{},history:[],next:0,best:{},seconds:1})});
+ Q.run(`race.open();race.setProfile('left','original');race.setProfile('right','px1');race.start(race.setupInfo())`);
+ Q.run(`race.tick(3.1)`);
+ const qkeys=Q.run(`race.keysFor(race.passage('beginner'),'left').map(k=>k.ch)`);
+ for(const k of qkeys)Q.run(`race.tick(0.1);race.press(${JSON.stringify(k)})`);
+ assert.equal(Q.run(`race.snapshot().winner`),'left');
+ assert.equal(JSON.parse(Q.data.get('tutor.1')).history.length,0,'no opt-in writes no race history');
+ assert.equal(JSON.parse(Q.data.get('lostkeys.px1.tutor.1')).history.length,0);
+ assert.equal(JSON.parse(Q.data.get('tutor.1')).mastery,undefined,'no opt-in leaves mastery untouched');
+ console.log('Pass: Sibling Race lower-stage difficulty, opt-in recording for two profiles, report listing and no-opt-in isolation');
+}
+// Simplified title: one Play door, guided tutorial for fresh players, greyed Explore until the first route, two-click destinations.
+{
+ const txtOf=el=>[el.textContent||'',...(el.children||[]).map(txtOf)].join(' ');
+ const stub=ctx=>{ctx.run(`$('coach').play=()=>{globalThis.__playing=true;return Promise.resolve()};$('coach').pause=()=>globalThis.__playing=false`);return ctx};
+ const F=stub(m2boot());
+ F.run(`showTitle()`);
+ assert.equal(F.nodes.titleMenu.children.length,5,'five title buttons: Play, Explore and the utility row');
+ const fp=F.nodes.titleMenu.children[0],fe=F.nodes.titleMenu.children[1];
+ assert.equal(fp.className,'play','Play is the dominant button');
+ assert.equal(fp.textContent,'▶ Play');
+ assert(fp.children[0].textContent.includes('Start typing school')&&fp.children[0].textContent.includes('Gearworks')&&fp.children[0].textContent.includes('Beginner'),fp.children[0].textContent);
+ assert(!txtOf(fp).includes('WPM'),'Play sublabel does not advertise WPM');
+ assert.equal(fe.disabled,true,'Explore is greyed before the first route');
+ assert.equal(fe.className,'explore locked');
+ assert(txtOf(fe).includes('Finish your first route to explore'),txtOf(fe));
+ assert(!txtOf(fe).includes('Keycap Kingdom'));
+ assert(F.nodes.titleMenu.children[2].textContent.includes('Players'));
+ assert.equal(F.nodes.titleMenu.children[3].textContent,'Options');
+ assert.equal(F.nodes.titleMenu.children[4].textContent,'About');
+ // Fresh Play opens the guided tutorial film as chapter 1 and Back to title returns to the title.
+ fp.onclick();
+ assert(F.run(`titleOpen&&$('panel').open&&$('panel').className==='coaching'&&__playing`));
+ assert.equal(F.nodes.heading.textContent,'Typing tutorial · Posture & hand placement');
+ assert.equal(F.nodes.opts.children[0].textContent,'Start typing school');
+ assert(F.nodes.opts.children[0].children[0].textContent.includes('Chapter 2'));
+ F.nodes.opts.children[1].onclick();
+ assert(F.run(`titleOpen&&!$('panel').open&&!__playing&&$('titleScreen').hidden===false`));
+ // Two clicks from the title reach Typing tutorial, the posture film and Lessons map; one click reaches Players and About.
+ F.run(`showTitle();$('titleMenu').children[3].onclick()`);
+ assert.equal(F.nodes.heading.textContent,'Options');
+ assert(F.nodes.opts.children.some(b=>b.textContent==='Typing tutorial'));
+ assert(F.nodes.opts.children.some(b=>b.textContent.startsWith('Posture & hand placement')));
+ assert(!F.nodes.opts.children.some(b=>b.textContent==='Keycap Kingdom'),'fresh Options has no Keycap Kingdom shortcut');
+ F.nodes.opts.children.find(b=>b.textContent==='Typing tutorial').onclick();
+ assert(F.run(`!titleOpen&&training&&step===0&&$('titleScreen').hidden&&!$('game').hidden`),'Options then Typing tutorial starts typing school');
+ F.run(`showTitle();$('titleMenu').children[3].onclick()`);
+ F.nodes.opts.children.find(b=>b.textContent.startsWith('Posture & hand placement')).onclick();
+ assert(F.run(`titleOpen&&$('panel').open&&$('panel').className==='coaching'&&__playing`),'Options then posture film opens over the title');
+ assert.equal(F.nodes.heading.textContent,'Posture & hand placement');
+ assert.equal(F.nodes.opts.children[1].textContent,'Back');
+ F.nodes.opts.children[1].onclick();
+ assert(F.run(`titleOpen&&!$('panel').open&&!__playing`),'Back from the posture film returns to the title');
+ F.run(`showTitle();$('titleMenu').children[3].onclick()`);
+ F.nodes.opts.children.find(b=>b.textContent==='Lessons & routes').onclick();
+ assert.equal(F.nodes.heading.textContent,'Lost Keys • 0 / 6','Options then Lessons reaches the map');
+ F.run(`$('panel').close();showTitle();$('titleMenu').children[4].onclick()`);
+ assert(F.nodes.heading.textContent.startsWith('About'));
+ F.run(`$('panel').close();showTitle();$('titleMenu').children[2].onclick()`);
+ assert(F.run(`$('panel').open`),'Players opens from the title in one click');
+ F.run(`$('panel').close()`);
+ // Returning player with lesson progress only: Play continues with route/stage, Explore still waits for a route.
+ const L=stub(m2boot({'tutor.1':JSON.stringify({keys:{},pairs:{},history:[{title:'Old drill',accuracy:95,speed:20,win:true,date:1700000000000,kind:'drill'}],next:0,best:{},seconds:1})}));
+ L.run(`showTitle()`);
+ const lp=L.nodes.titleMenu.children[0];
+ assert(lp.children[0].textContent.startsWith('Continue · Gearworks · Beginner'),lp.children[0].textContent);
+ assert(!txtOf(lp).includes('WPM'));
+ assert.equal(L.nodes.titleMenu.children[1].disabled,true,'Explore needs a completed route');
+ // Returning lesson-only player still reaches Keycap Kingdom within two clicks through Options.
+ L.run('optionsMenu()');
+ const lk=L.nodes.opts.children.find(b=>b.textContent==='Keycap Kingdom');assert(lk,'returning Options has Keycap Kingdom');
+ lk.onclick();
+ assert(L.run(`$('realm').open&&titleOpen`),'Options then Keycap Kingdom opens in two clicks');
+ L.run(`$('realm').close();showTitle()`);
+ L.run(`$('titleMenu').children[0].onclick()`);
+ assert(L.run(`!titleOpen&&training&&step===6&&tutor.session()&&tutor.session().kind==='warmup'`),'returning Play continues Today practice');
+ // Returning player with one route complete: Explore is active and still opens Keycap Kingdom.
+ const R=stub(m2boot({'lostkeys1':JSON.stringify({0:94,hero:1})}));
+ R.run(`showTitle()`);
+ const rp=R.nodes.titleMenu.children[0],re=R.nodes.titleMenu.children[1];
+ assert(rp.children[0].textContent.startsWith('Continue · Tumbling Dunes · Beginner'),rp.children[0].textContent);
+ assert(!txtOf(rp).includes('WPM'));
+ assert(!re.disabled,'Explore unlocks after the first route');
+ assert(txtOf(re).includes('Keycap Kingdom')&&txtOf(re).includes('1 / 6 keys'),txtOf(re));
+ re.onclick();
+ assert(R.run(`!titleOpen&&$('realm').open&&$('titleScreen').hidden`),'Explore opens Keycap Kingdom');
+ R.run(`$('realm').close();showTitle();$('titleMenu').children[0].onclick()`);
+ assert(R.run(`!titleOpen&&training&&step===6&&tutor.session()&&tutor.session().kind==='warmup'`),'returning Play continues Today practice');
+ console.log('Pass: simplified title (one Play door, guided tutorial film, greyed then active Explore, route/stage sublabel without WPM, two-click destinations, returning Play continues)');
+}
+// Accuracy is the hero number: stat cards, 90% star rule intact, WPM secondary, pace suggestions default and manual pace in Options.
+{
+ const txtOf=el=>[el.textContent||'',...(el.children||[]).map(txtOf)].join(' ');
+ assert(html.includes('#speed{display:none}'),'manual speed select is hidden from the play screen');
+ const A=m2boot();
+ A.run(`$('speed').value='12';optionsMenu()`);
+ const paceBtn=A.nodes.opts.children.find(b=>b.textContent==='Typing pace');
+ assert(paceBtn&&paceBtn.children[0].textContent.includes('12 WPM'),'Options lists Typing pace');
+ paceBtn.onclick();
+ assert.equal(A.nodes.heading.textContent,'Typing pace');
+ const p24=A.nodes.opts.children.find(b=>b.textContent==='24 WPM');assert(p24,'24 WPM choice');
+ p24.onclick();
+ assert.equal(A.run(`$('speed').value`),'24','manual pace choice sets the starting pace');
+ assert.equal(JSON.parse(A.data.get('preferences')).speed,24,'manual pace choice is saved for the player');
+ assert.equal(A.nodes.panel.open,false);
+ // A clean route win shows a big accuracy card, best streak, clean run, and WPM only as a small secondary stat.
+ const R=m2boot();
+ R.run(`$('speed').value='12';chapter(0);advanceScene(true);tick(last+3100);for(const k of text()){tick(last+300);press(k)};while(mode==='story')advanceScene(true);`);
+ const rc=txtOf(R.nodes.statCard);
+ assert.equal(R.nodes.statCard.hidden,false,'route celebration shows the accuracy card');
+ assert(rc.includes('100%')&&rc.includes('Best streak '+R.run('text().length'))&&rc.includes('clean run')&&rc.includes('WPM'),rc);
+ const rcopy=R.nodes.copy.textContent;
+ assert(rcopy.startsWith('100% accuracy · best streak '),rcopy.slice(0,120));
+ assert(rcopy.indexOf('accuracy')<rcopy.indexOf('WPM'),'accuracy comes before WPM in the result copy');
+ assert.equal(JSON.parse(R.data.get('lostkeys1'))[0],100,'route score still saved');
+ assert.equal(R.run('unlocked(3)'),true,'route companion still unlocks on a win');
+ // Stars still need 90% or better: 5 misses give 88% and no star; 3 misses give 92% and a star.
+ const T=m2boot();
+ T.run(`tutor.start(0);for(let i=0;i<5;i++){tick(last+300);press('z')};for(const k of text()){tick(last+300);press(k)}`);
+ const r1=T.run('accuracy()'),tc=txtOf(T.nodes.statCard);
+ assert(r1<90,String(r1));
+ assert.equal(T.nodes.heading.textContent,'Practice complete');
+ assert(tc.includes(r1+'%')&&tc.includes('Best streak '+T.run('text().length'))&&tc.includes('WPM')&&tc.indexOf('Best streak')<tc.indexOf('WPM'),'tutor card leads with accuracy and streak, WPM is secondary: '+tc);
+ assert(T.nodes.copy.textContent.includes('best streak '+T.run('text().length')),T.nodes.copy.textContent.slice(0,120));
+ assert(JSON.parse(T.data.get('tutor.1')).best[0]<90,'below 90% earns no star');
+ T.run(`$('panel').close();tutor.start(0);for(let i=0;i<3;i++){tick(last+300);press('z')};for(const k of text()){tick(last+300);press(k)}`);
+ const r2=T.run('accuracy()');assert(r2>=90&&r2<100,String(r2));
+ assert.equal(T.nodes.heading.textContent,'Steady hands!');
+ assert(txtOf(T.nodes.statCard).includes(r2+'%')&&txtOf(T.nodes.statCard).includes('Best streak '+T.run('text().length')));
+ assert(T.nodes.copy.textContent.startsWith(r2+'% accuracy · best streak '),T.nodes.copy.textContent.slice(0,120));
+ assert(JSON.parse(T.data.get('tutor.1')).best[0]>=90,'90% accuracy rule still awards the star');
+ // Today practice part card and final session card.
+ const P=m2boot();P.run('tutor.today()');P.run(`for(const k of text()){tick(last+300);press(k)}`);
+ assert.equal(P.nodes.heading.textContent,'Warm-up done!');
+ const wc=txtOf(P.nodes.statCard);
+ assert(wc.includes('100%')&&wc.includes('Best streak')&&wc.includes('WPM')&&wc.indexOf('Best streak')<wc.indexOf('WPM'),'practice part card is accuracy-first with WPM secondary: '+wc);
+ P.run(`$('opts').children[0].onclick();for(const k of text()){tick(last+300);press(k)}`);
+ assert.equal(P.nodes.heading.textContent,'Lesson done!');
+ assert(txtOf(P.nodes.statCard).includes('100%')&&txtOf(P.nodes.statCard).includes('clean run'));
+ P.run(`$('opts').children[0].onclick();for(const k of text()){tick(last+300);press(k)}`);
+ assert.equal(P.nodes.heading.textContent,'Today’s practice done!');
+ const pc=txtOf(P.nodes.statCard);
+ assert(pc.includes('practice accuracy')&&pc.includes('Best streak')&&pc.includes('3 of 3 parts clean')&&pc.includes('WPM')&&pc.indexOf('Best streak')<pc.indexOf('WPM'),pc);
+ assert(P.nodes.copy.textContent.includes('Best streak ')&&P.nodes.copy.textContent.includes('3 of 3 parts clean'),P.nodes.copy.textContent.slice(0,260));
+ // Pace suggestion is the first, default action after clean wins; manual pace lives in Options.
+ const PT=m2boot({'tutor.1':JSON.stringify({keys:{},pairs:{},history:[],next:0,best:{},seconds:0,pace:{'12':{clean:2,loss:0}},tips:{}})});
+ PT.run(`$('speed').value='12';chapter(0);advanceScene(true);tick(last+3100);for(const k of text()){tick(last+300);press(k)};while(mode==='story')advanceScene(true);`);
+ const first=[...PT.nodes.opts.children].find(b=>typeof b.onclick==='function');
+ assert.equal(first.textContent,'Use suggested pace · 18 WPM','suggested pace is the first/default action');
+ assert.equal(PT.nodes.__focused,first,'the suggested pace button has default focus');
+ assert(first.children[0].textContent.includes('Suggested after clean wins'),first.children[0].textContent);
+ assert(!PT.nodes.opts.children.some(b=>b.textContent==='Slow down'),'manual slow-down button removed from results');
+ first.onclick();
+ assert.equal(PT.run(`$('speed').value`),'18','suggestion applies the new pace');
+ assert.equal(JSON.parse(PT.data.get('preferences')).speed,18);
+ const stat=PT.nodes.statCard;
+ assert.equal(stat.hidden,false);
+ console.log('Pass: accuracy-first stat cards, streaks and clean runs, 90% star rule intact, WPM secondary in results and reports, dashboard WPM, pace suggestion default, manual pace in Options');
+}
+// Extras: letter-friendly font and left-handed mirrored finger guide, per profile and persisted.
+{
+ const txtOf=el=>[el.textContent||'',...(el.children||[]).map(txtOf)].join(' ');
+ assert(html.includes('body.easyread')&&html.includes('data-mirrored'),'easy-read and mirrored guide styles exist');
+ const U=m2boot();
+ U.run(`$('speed').value='12';optionsMenu()`);
+ const fontBtn=()=>U.nodes.opts.children.find(b=>b.textContent==='Letter-friendly font');
+ const guideBtn=()=>U.nodes.opts.children.find(b=>b.textContent==='Left-handed finger guide');
+ assert(fontBtn()&&guideBtn(),'Options has font and finger-guide toggles');
+ assert(txtOf(fontBtn()).includes('Off · standard font'),txtOf(fontBtn()));
+ assert(txtOf(guideBtn()).includes('Off · standard guide'),txtOf(guideBtn()));
+ fontBtn().onclick();
+ assert(U.run('easyFont===true'),'font toggle on');
+ assert(U.run(`document.body.classList.contains('easyread')`),'easyread class on body');
+ assert.equal(JSON.parse(U.data.get('preferences')).easyFont,true,'font preference saved');
+ assert(txtOf(fontBtn()).includes('On · easier letter shapes'),txtOf(fontBtn()),'Options reopens with font On');
+ assert.equal(U.nodes.heading.textContent,'Options');
+ guideBtn().onclick();
+ assert(U.run('guideLeft===true'),'guide mirror toggle on');
+ assert.equal(JSON.parse(U.data.get('preferences')).guideLeft,true,'guide preference saved');
+ assert(txtOf(guideBtn()).includes('On · guide mirrored'),txtOf(guideBtn()));
+ U.run(`$('panel').close();reset(true,0);board()`);
+ const mir=U.nodes.guide.innerHTML;
+ assert(mir.includes('data-mirrored="left"'),'mirrored guide marker');
+ assert(mir.includes('class="cue" d="M 323 21'),'active F finger mirrors to the right side: '+mir.slice(0,500));
+ U.run(`setGuideLeft(false);board()`);
+ const norm=U.nodes.guide.innerHTML;
+ assert(!norm.includes('data-mirrored="left"'));
+ assert(norm.includes('class="cue" d="M 123 21'),'standard F finger stays on the left side');
+ assert.notEqual(mir,norm);
+ U.run(`$('panel').close();showTitle();optionsMenu()`);
+ fontBtn().onclick();
+ assert(U.run('easyFont===false')&&!U.run(`document.body.classList.contains('easyread')`),'font toggle off');
+ assert.equal(JSON.parse(U.data.get('preferences')).easyFont,false);
+ // Per-profile persistence: a second player's saved preferences load at boot without touching Player 1.
+ const P=m2boot({'lostkeys.players.1':JSON.stringify({active:'px1',list:[{id:'original',name:'Alex'},{id:'px1',name:'Sam'}]}),'lostkeys.px1.preferences':JSON.stringify({speed:18,hands:true,easyFont:true,guideLeft:true})});
+ assert(P.run('easyFont===true&&guideLeft===true'),'second profile loads its own font and guide prefs');
+ assert(P.run(`document.body.classList.contains('easyread')`));
+ P.run(`reset(true,0);board()`);
+ assert(P.nodes.guide.innerHTML.includes('data-mirrored="left"'));
+ assert(P.data.get('preferences')===undefined,'Player 1 preferences stay separate');
+ const O=m2boot();
+ assert(O.run('easyFont===false&&guideLeft===false'),'default profile has standard font and guide');
+ assert(!O.run(`document.body.classList.contains('easyread')`));
+ // Export keeps the new preference fields and import rejects non-boolean values.
+ const EX=m2boot({'preferences':JSON.stringify({speed:18,hands:true,easyFont:true,guideLeft:true})});
+ const exp=JSON.parse(EX.run('players.exportData()'));
+ assert.deepEqual(exp.saved.preferences,{speed:18,hands:true,easyFont:true,guideLeft:true});
+ const bad=JSON.parse(JSON.stringify(exp));bad.saved.preferences.easyFont='yes';
+ assert.equal(EX.run('players.importData('+JSON.stringify(JSON.stringify(bad))+')'),false,'import rejects a non-boolean font prefs value');
+ console.log('Pass: letter-friendly font and left-handed mirrored finger guide are in Options, saved per profile, reload on boot, export/import and stay separate between profiles');
+}

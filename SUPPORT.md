@@ -6,7 +6,7 @@ Chezburber and the Lost Keys is a free source-available game from Chezburber Stu
 
 1. Build the standalone game from source with `python3 build.py`, then open `LostKeys.html` in a modern browser.
 2. For the desktop window, follow [desktop/README.md](desktop/README.md): run `python3 build.py` in the game root, then run `npm install` and `npm start` in `desktop`.
-3. Read [LostKeys-Help-12.0.0.md](LostKeys-Help-12.0.0.md) for controls, lessons, profiles, Parent PIN and Classroom edition, and save handling.
+3. Read [LostKeys-Help-12.4.0.md](LostKeys-Help-12.4.0.md) for controls, Sibling Race, lessons, accessibility options, profiles, Parent PIN and Classroom edition, and save handling.
 4. Before changing browsers, devices or desktop profiles, use **Players → Export player** for a backup. Keep the exported file private.
 
 The game runs offline. It does not need an account, server and network connection. There is no hosted public demo or hosted classroom server.

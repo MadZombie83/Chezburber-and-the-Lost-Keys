@@ -30,6 +30,9 @@ node desktop/app-check.cjs
 ## What is checked
 
 - Core rules, lessons, saves, profiles, rewards, kingdom, workshop and Today's practice.
+- Sibling Race split-key routing, wrong-half keys, pause, win and both-caught endings, guest save isolation, opt-in profile recording and lower-stage difficulty.
+- Simplified title layout (Play, greyed then active Explore, utility row, guided tutorial film, two-click destinations) and accuracy-first result cards, 90% star rule, pace suggestions, progress report hierarchy and dashboard WPM.
+- Letter-friendly font and left-handed mirrored finger guide toggles, per-profile persistence, export/import validation and real Chrome layout with the font on.
 - Parent PIN setup, salted storage, persistent lockout, token expiry, PIN gates and Classroom edition blocks.
 - Corrupt saves, blocked storage, many players, import fuzz and long sessions.
 - MIDI and sound playback state, plus desktop PDF/print bridge handlers.

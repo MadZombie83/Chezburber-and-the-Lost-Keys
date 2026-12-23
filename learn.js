@@ -74,7 +74,7 @@ const tutor=(()=>{
  function cleanTracks(v,len){const out={};if(isMap(v))for(const [k,x] of Object.entries(v)){if(k.length!==len)continue;const row=cleanRow(x);if(row)out[k]=row}return out}
  function cleanHistory(v){
   if(!Array.isArray(v))return [];
-  return v.filter(h=>isMap(h)&&typeof h.title==='string'&&h.title.length<=100&&typeof h.accuracy==='number'&&Number.isFinite(h.accuracy)&&h.accuracy>=0&&h.accuracy<=100&&(h.speed==null||(typeof h.speed==='number'&&Number.isFinite(h.speed)&&h.speed>=0&&h.speed<=999))&&typeof h.win==='boolean'&&typeof h.date==='number'&&Number.isFinite(h.date)&&h.date>=0&&h.date<=1e16&&(h.kind==null||['drill','run','paragraph'].includes(h.kind))).map(h=>({title:h.title,accuracy:h.accuracy,speed:h.speed==null?null:h.speed,win:h.win,date:h.date,...(h.kind?{kind:h.kind}:{})})).slice(-60)
+  return v.filter(h=>isMap(h)&&typeof h.title==='string'&&h.title.length<=100&&typeof h.accuracy==='number'&&Number.isFinite(h.accuracy)&&h.accuracy>=0&&h.accuracy<=100&&(h.speed==null||(typeof h.speed==='number'&&Number.isFinite(h.speed)&&h.speed>=0&&h.speed<=999))&&typeof h.win==='boolean'&&typeof h.date==='number'&&Number.isFinite(h.date)&&h.date>=0&&h.date<=1e16&&(h.kind==null||['drill','run','paragraph','race'].includes(h.kind))).map(h=>({title:h.title,accuracy:h.accuracy,speed:h.speed==null?null:h.speed,win:h.win,date:h.date,...(h.kind?{kind:h.kind}:{})})).slice(-60)
  }
  function cleanBest(v){const out={};if(isMap(v))for(const [k,x] of Object.entries(v)){const i=Number(k);if(/^(0|[1-9]|1[0-9]|20)$/.test(k)&&i<courses.length&&typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=100)out[k]=x}return out}
  function cleanPace(v){const out={};if(isMap(v))for(const [k,x] of Object.entries(v)){if(!speeds.includes(Number(k))||!isMap(x))continue;out[k]={clean:Number.isInteger(x.clean)?Math.max(0,Math.min(10,x.clean)):0,loss:Number.isInteger(x.loss)?Math.max(0,Math.min(10,x.loss)):0}}return out}
@@ -283,8 +283,12 @@ const tutor=(()=>{
   if(result>=90&&i===7&&typeof rewards!=='undefined')rewards.earn('punctuation');
   if(result>=90&&coreStars()===CORE&&before<CORE){voices.milestone('stars');if(typeof rewards!=='undefined')rewards.earn('star-collector')}
  }
+ const streakNow=()=>typeof bestStreak==='number'?bestStreak:0;
  function finish(){
-  const result=accuracy(),title=drills[6][0];
+  const result=accuracy(),title=drills[6][0],streak=streakNow(),clean=result===100;
+  const duration=training?seconds:elapsed;
+  const wpmNow=duration>=1?Math.round((training?Math.max(0,n-1):n)*12/duration):null;
+  const card=o=>{if(typeof showStatCard==='function'&&typeof accuracyCard==='function')showStatCard(accuracyCard(result,streak,Object.assign({clean,keys:n,speed:wpmNow},o||{}))) };
   if(session){
    const s=session,part=s.parts[s.index];
    let star=false;
@@ -297,18 +301,25 @@ const tutor=(()=>{
    const next=s.parts[s.index+1];
    if(!next)session=null;
    summary(part.historyTitle||title,true,'drill');mode='end';ui();
-   s.results.push({kind:part.kind,title:part.title,accuracy:result,keys:n});
+   s.results.push({kind:part.kind,title:part.title,accuracy:result,keys:n,bestStreak:streak,clean,wpm:wpmNow});
    if(next){
     dialog(part.kind==='warmup'?'Warm-up done!':'Lesson done!',result+'% accuracy · '+n+' correct keys.'+(star?' ★ Star earned!':'')+' Next: '+next.title+'.',[
      ['Next · '+next.title,()=>{s.index++;startPart()},'Part '+(s.index+2)+' of '+s.parts.length],
      ['Stop for now',()=>{session=null;if(typeof showTitle==='function')showTitle();else reset(true,0)}]
     ]);
+    card();
     return
    }
    const m=masteryInfo(),lines=s.results.map(r=>r.title+' '+r.accuracy+'%').join(' · ');
+   const totalKeys=s.results.reduce((a,r)=>a+r.keys,0),totalHits=s.results.reduce((a,r)=>a+Math.round(r.accuracy*r.keys/100),0);
+   const overall=totalKeys?Math.round(totalHits*100/totalKeys):100;
+   const bestPart=Math.max(...s.results.map(r=>r.bestStreak||0),0),cleanParts=s.results.filter(r=>r.clean).length;
+   const wpmVals=s.results.map(r=>r.wpm).filter(v=>v!=null);
+   const avgWpm=wpmVals.length?Math.round(wpmVals.reduce((a,b)=>a+b,0)/wpmVals.length):null;
    voices.encourage(0,true);
-   dialog('Today’s practice done!','Three parts finished: '+lines+'. '+masteryText(data,m)+'.',[
+   dialog('Today’s practice done!','Three parts finished: '+lines+'. Best streak '+bestPart+'. '+cleanParts+' of 3 parts clean. '+masteryText(data,m)+'.',[
     ['Back to school',()=>reset(true,0)],['Progress report',report],['Personal practice',()=>start(-1)],['Practice menu',menu],['Back to title',()=>{if(typeof showTitle==='function')showTitle();else reset(true,0)}]]);
+   if(typeof showStatCard==='function'&&typeof accuracyCard==='function')showStatCard(accuracyCard(overall,bestPart,{clean:cleanParts===s.results.length,title:'practice accuracy',note:cleanParts+' of 3 parts clean',keys:totalKeys,speed:avgWpm}));
    return
   }
   recordLesson(active,result);
@@ -316,9 +327,10 @@ const tutor=(()=>{
   voices.encourage(0,result>=90);
   const focusKeys=weak(),focusPairList=focusPairs();
   const focusNote=focusKeys.length||focusPairList.length?' Next focus: '+[...focusKeys.map(describe),...focusPairList.map(p=>pairName(p)+' ('+reach(p[0])+' → '+reach(p[1])+')')].join(' · ')+'.':'';
-  dialog(result>=90?'Steady hands!':'Practice complete',result+'% accuracy · '+n+' correct keys. '+(result>=90?'Chezburber says “Nice work! Keep that rhythm.”':'Chezburber says “Take it slowly. Aim for 90%.”')+focusNote+(temporary?' Save unavailable.':''),[
+  dialog(result>=90?'Steady hands!':'Practice complete',result+'% accuracy · best streak '+streak+(clean?' · clean run':'')+' · '+n+' correct keys. '+(result>=90?'Chezburber says “Nice work! Keep that rhythm.”':'Chezburber says “Take it slowly. Aim for 90%.”')+focusNote+(temporary?' Save unavailable.':''),[
    ...(result>=90&&data.next<courses.length?[[courses[data.next][0],()=>start(data.next),'Next lesson']]:[]),
-   ['Try again',()=>start(active)],['Personal practice',()=>start(-1)],['Practice menu',menu],['Progress report',report],['Back to school',()=>reset(true,0)]])
+   ['Try again',()=>start(active)],['Personal practice',()=>start(-1)],['Practice menu',menu],['Progress report',report],['Back to school',()=>reset(true,0)]]);
+  card();
  }
  function recommendFor(d){
   const n=nextLesson(d);
@@ -330,6 +342,43 @@ const tutor=(()=>{
   return {label:'Builder’s Workshop',note:'Recommended · timed paragraphs',run:workshop}
  }
  function recommend(){return recommendFor(data)}
+ function hasProgress(){return data.history.length>0||Object.keys(data.best).length>0||(Number(data.seconds)||0)>0}
+ // Stage of a player's next lesson (or last stage when every lesson has a star).
+ function stageFor(id=players.current()){
+  const d=readTutor(id),n=nextLesson(d);
+  const st=n===undefined?stages[stages.length-1]:stageOf(n);
+  return {id:st.id,name:st.name}
+ }
+ // Race results are written only when two named players opt in. Guests never call this.
+ function recordRace(id,result){
+  if(!id||!result)return false;
+  let target;
+  if(id===players.current())target=data;
+  else {try{target=cleanTutor(JSON.parse(localStorage.getItem(players.key('tutor.1',id))))}catch{target=cleanTutor(null)}}
+  const title=String(result.title||'Sibling Race').slice(0,100);
+  const acc=Math.max(0,Math.min(100,Math.round(Number(result.accuracy)||0)));
+  const speed=result.speed==null?null:Math.max(0,Math.min(999,Math.round(Number(result.speed)||0)));
+  target.history.push({title,accuracy:acc,speed,win:!!result.win,date:Date.now(),kind:'race'});
+  target.history=target.history.slice(-60);
+  if(result.byKey&&typeof result.byKey==='object'){
+   const day=dateKey();
+   for(const [k,s] of Object.entries(result.byKey)){
+    if(k.length!==1||!s)continue;
+    const hits=Math.max(0,Math.min(1e6,Math.floor(Number(s.hits)||0)));
+    const total=Math.max(hits,Math.min(1e6,Math.floor(Number(s.total)||0)));
+    if(!total)continue;
+    const row=target.keys[k]??={hits:0,total:0,recent:[],delay:0,samples:0};
+    row.total=Math.min(1e7,row.total+total);row.hits=Math.min(row.total,row.hits+hits);
+    for(let i=0;i<total;i++){row.recent.push(i<hits?1:0);if(row.recent.length>16)row.recent.shift()}
+    const m=target.mastery[k]??={days:{}},ds=m.days[day]??={hits:0,total:0};
+    ds.hits=Math.min(1e6,ds.hits+hits);ds.total=Math.min(1e6,ds.total+total);
+    const dates=Object.keys(m.days).sort();while(dates.length>10)delete m.days[dates.shift()]
+   }
+  }
+  if(id===players.current())persist();
+  else {try{localStorage.setItem(players.key('tutor.1',id),JSON.stringify(target))}catch{return false}}
+  return true
+ }
  function paceResult(win,clean,wins,acc,speed){
   const p=data.pace[speed]??={clean:0,loss:0};
   const i=speeds.indexOf(speed);
@@ -369,7 +418,7 @@ const tutor=(()=>{
  function kindOf(h){
   return h.kind||(courses.some(c=>c[0]===h.title)?'drill':projects.some(p=>p[0]===h.title)?'paragraph':'run')
  }
- const kindNames={all:'All',drill:'Short drills',run:'Scrolling runs',paragraph:'Paragraph attempts'};
+ const kindNames={all:'All',drill:'Short drills',run:'Scrolling runs',paragraph:'Paragraph attempts',race:'Sibling races'};
  // Read one player's practice data without switching the active player.
  function readTutor(id){
   if(id===players.current())return data;
@@ -471,11 +520,11 @@ const tutor=(()=>{
   box.append(filters);
   const match=h=>reportFilter==='all'||kindOf(h)===reportFilter;
   const completed=d.history.filter(h=>h.win&&match(h)),partial=d.history.filter(h=>!h.win&&match(h));
-  function chart(title,items,key,unit,maxFixed){
+  function chart(title,items,key,unit,maxFixed,secondary){
    // Results without this value (for example an old short drill with no speed) stay out of the chart.
    const had=items.length>0;
    items=items.filter(h=>h[key]!=null);
-   const wrap=document.createElement('div');wrap.className='chartBox';
+   const wrap=document.createElement('div');wrap.className='chartBox'+(secondary?' secondary':'');
    const heading=document.createElement('div');heading.textContent=title;wrap.append(heading);
    if(!items.length){
     const none=document.createElement('div');none.textContent=had?'No speeds to chart for this filter yet.':'No completed results for this filter yet.';wrap.append(none);box.append(wrap);return
@@ -494,17 +543,21 @@ const tutor=(()=>{
    }
    wrap.append(bars);
    const alt=document.createElement('div');alt.className='chartText';
-   alt.textContent=title+' by date · '+shown.map(h=>new Date(h.date).toLocaleDateString()+' '+h[key]+unit).join('; ');
+   alt.textContent=title+' by date'+(secondary?' (secondary to accuracy)':'')+' · '+shown.map(h=>new Date(h.date).toLocaleDateString()+' '+h[key]+unit).join('; ');
    wrap.append(alt);box.append(wrap)
   }
-  chart('WPM chart',completed,'speed',' WPM');
+  const speedsDone=completed.filter(h=>h.speed!=null).map(h=>h.speed);
+  const avgWpm=speedsDone.length?Math.round(speedsDone.reduce((a,b)=>a+b,0)/speedsDone.length):null;
+  const bestWpm=speedsDone.length?Math.max(...speedsDone):null;
+  line('Typing speed · '+(avgWpm!=null?'average '+avgWpm+' WPM · best '+bestWpm+' WPM · secondary to accuracy':'No WPM recorded for this filter yet'));
   chart('Accuracy chart',completed,'accuracy','%',100);
-  line('Completed results · newest first');
+  chart('WPM chart',completed,'speed',' WPM',0,true);
+  line('Completed results · newest first · accuracy first, WPM second');
   if(!completed.length)line('Finish an activity to see completed results here.');
   for(const h of completed.slice(-8).reverse()){
-   const row=line(new Date(h.date).toLocaleDateString()+' · '+h.title+' · '+kindNames[kindOf(h)]+(h.speed===null?' · Short drill':h.speed!==null?' · '+h.speed+' WPM':''));
-   const desc=line(h.accuracy+'% correct'+(h.speed!==null?' · '+h.speed+' WPM':''));
-   desc.className='resultBar';desc.style.setProperty('--value',h.accuracy+'%')
+   const row=line(new Date(h.date).toLocaleDateString()+' · '+h.title+' · '+kindNames[kindOf(h)]+' · '+h.accuracy+'% correct'+(h.speed===null?' · Short drill':''));
+   row.className='resultBar';row.style.setProperty('--value',h.accuracy+'%');
+   if(h.speed!==null)line('WPM · '+h.speed+' · secondary stat')
   }
   line('Partial attempts · not finished · kept separate from completed results and charts');
   if(!partial.length)line('No partial attempts for this filter.');
@@ -528,16 +581,19 @@ const tutor=(()=>{
    let routes=0;try{routes=Object.keys(JSON.parse(localStorage.getItem(players.key('lostkeys1',p.id)))||{}).filter(k=>/^[0-5]$/.test(k)).length}catch{}
    const stats=Object.values(d.keys||{}),total=stats.reduce((s,v)=>s+v.total,0),hits=stats.reduce((s,v)=>s+v.hits,0);
    const last=(d.history||[]).slice(-1)[0];
-   return {p,routes,stats,hits,total,last,stars:starsOf(d),time:d.seconds||0,rec:recommendFor(d),m:masteryBrief(d)}
+   const wpmList=(d.history||[]).filter(h=>h.speed!=null).map(h=>h.speed);
+   const wpmAvg=wpmList.length?Math.round(wpmList.reduce((a,b)=>a+b,0)/wpmList.length):null;
+   const wpmBest=wpmList.length?Math.max(...wpmList):null;
+   return {p,routes,stats,hits,total,last,stars:starsOf(d),time:d.seconds||0,rec:recommendFor(d),m:masteryBrief(d),wpmAvg,wpmBest}
   });
-  dialog('Parent dashboard','Compare players, practice time, accuracy and what to practice next. Open a report for charts, the key heatmap and certificates.',[
+  dialog('Parent dashboard','Compare players, practice time, accuracy, streaks and WPM, and what to practice next. Open a report for charts, the key heatmap and certificates.',[
    ...rows.map(r=>[r.p.name+(r.p.id===me?' ✓':''),()=>report(r.p.id,token),'Open report']),
    ['Close',()=>{}]
   ]);
   const box=document.createElement('div');box.className='learning players';
   for(const r of rows){
    const l=document.createElement('div');
-   l.textContent=r.p.name+' · '+r.stars+'/'+courses.length+' stars · '+r.routes+'/6 routes · '+clockText(r.time)+' active · '+(r.total?Math.round(r.hits*100/r.total)+'% accuracy':'No attempts yet')+' · '+(r.last?'last practice '+new Date(r.last.date).toLocaleDateString():'no practice yet')+' · '+r.m+' · Next · '+r.rec.note.replace('Recommended · ','')+' · '+r.rec.label;
+   l.textContent=r.p.name+' · '+r.stars+'/'+courses.length+' stars · '+r.routes+'/6 routes · '+clockText(r.time)+' active · '+(r.total?Math.round(r.hits*100/r.total)+'% accuracy':'No attempts yet')+' · WPM '+(r.wpmAvg!=null?'average '+r.wpmAvg+' · best '+r.wpmBest:'not recorded yet')+' · '+(r.last?'last practice '+new Date(r.last.date).toLocaleDateString():'no practice yet')+' · '+r.m+' · Next · '+r.rec.note.replace('Recommended · ','')+' · '+r.rec.label;
    box.append(l)
   }
   $('opts').prepend(box)
@@ -547,5 +603,5 @@ const tutor=(()=>{
   button.textContent=progress?'Continue · Today’s practice':'Today’s practice';
   button.onclick=today
  }
- return {menu,report,dashboard,note,summary,start,finish,clear,resume,recommend,paceResult,showTip,dismiss,recentFocus,kindOf,today,session:sessionInfo,mastery:()=>masteryInfo(),sanitize:cleanTutor,outline:()=>stages.map(s=>({id:s.id,name:s.name,note:s.note,lessons:courses.map((c,i)=>({index:i,name:c[0],text:c[2],starred:(data.best[i]||0)>=90})).filter(x=>courses[x.index][3]===s.id)})),count:courses.length}
+ return {menu,report,dashboard,note,summary,start,finish,clear,resume,recommend,hasProgress,stageFor,recordRace,paceResult,showTip,dismiss,recentFocus,kindOf,today,session:sessionInfo,mastery:()=>masteryInfo(),sanitize:cleanTutor,outline:()=>stages.map(s=>({id:s.id,name:s.name,note:s.note,lessons:courses.map((c,i)=>({index:i,name:c[0],text:c[2],starred:(data.best[i]||0)>=90})).filter(x=>courses[x.index][3]===s.id)})),count:courses.length}
 })();

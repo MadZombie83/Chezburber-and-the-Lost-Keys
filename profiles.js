@@ -90,9 +90,11 @@ const players=(()=>{
    if(!Array.isArray(v.claimed)||v.claimed.length>500||!v.claimed.every(x=>typeof x==='string'&&x.length<=40))throw Error('Invalid reward history.');return
   }
   if(field==='preferences'){
-   if(!isObject(v)||!only(v,['speed','hands']))throw Error('Invalid preferences.');
+   if(!isObject(v)||!only(v,['speed','hands','easyFont','guideLeft']))throw Error('Invalid preferences.');
    if(Object.hasOwn(v,'speed')&&!speeds.includes(v.speed))throw Error('Invalid speed.');
-   if(Object.hasOwn(v,'hands')&&typeof v.hands!=='boolean')throw Error('Invalid hand setting.');return
+   if(Object.hasOwn(v,'hands')&&typeof v.hands!=='boolean')throw Error('Invalid hand setting.');
+   if(Object.hasOwn(v,'easyFont')&&typeof v.easyFont!=='boolean')throw Error('Invalid font setting.');
+   if(Object.hasOwn(v,'guideLeft')&&typeof v.guideLeft!=='boolean')throw Error('Invalid guide setting.');return
   }
   if(field==='lostkeys.kingdom.1'){
    if(!isObject(v)||!only(v,['letters','school','columns']))throw Error('Invalid kingdom data.');
@@ -151,7 +153,7 @@ const players=(()=>{
    if(!Array.isArray(v.history)||v.history.length>60)throw Error('Invalid result history.');
    for(const h of v.history){
     if(!isObject(h)||!only(h,['title','accuracy','speed','win','date','kind'])||typeof h.title!=='string'||h.title.length>100||!num(h.accuracy,0,100)||!(h.speed===null||num(h.speed,0,999))||typeof h.win!=='boolean'||!num(h.date,0,1e16))throw Error('Invalid result history.');
-    if(Object.hasOwn(h,'kind')&&!['drill','run','paragraph'].includes(h.kind))throw Error('Invalid result type.');
+    if(Object.hasOwn(h,'kind')&&!['drill','run','paragraph','race'].includes(h.kind))throw Error('Invalid result type.');
    }
    if(!Number.isInteger(v.next)||v.next<0||v.next>lessonTotal)throw Error('Invalid course index.');
    if(!isObject(v.best)||!Object.entries(v.best).every(([k,x])=>new RegExp('^(0|[1-9]|1[0-9]|20)$').test(k)&&Number(k)<lessonTotal&&num(x,0,100)))throw Error('Invalid lesson stars.');
@@ -201,7 +203,7 @@ const players=(()=>{
    return {wardrobe:['none','scarf','hat','backpack'].includes(val.wardrobe)?val.wardrobe:'none',season:['default','winter','spring','summer','autumn'].includes(val.season)?val.season:'default',reduced:typeof val.reduced==='boolean'?val.reduced:false,treasures:tr,daily,claimed}
   }
   if(field==='preferences'){
-   const out={};if(speeds.includes(val.speed))out.speed=val.speed;if(typeof val.hands==='boolean')out.hands=val.hands;return out
+   const out={};if(speeds.includes(val.speed))out.speed=val.speed;if(typeof val.hands==='boolean')out.hands=val.hands;if(typeof val.easyFont==='boolean')out.easyFont=val.easyFont;if(typeof val.guideLeft==='boolean')out.guideLeft=val.guideLeft;return out
   }
   if(field==='lostkeys.kingdom.1'){
    const cols=Array.isArray(val.columns)?val.columns.slice(0,81).map(col=>Array.isArray(col)?col.filter(k=>Number.isInteger(k)&&k>=0&&k<=9).slice(0,10):[]):[];
@@ -384,12 +386,14 @@ const players=(()=>{
   const prefs=get('preferences');
   if([6,12,18,24,36,48].includes(prefs.speed))$('speed').selectedIndex=[6,12,18,24,36,48].indexOf(prefs.speed);
   if(prefs.hands===false){hands=false;$('hands').textContent='Show hands'}
+  if(typeof setEasyFont==='function')setEasyFont(prefs.easyFont===true);
+  if(typeof setGuideLeft==='function')setGuideLeft(prefs.guideLeft===true);
   let skip=false;
   try{skip=sessionStorage.getItem('lostkeys.enter')===current;sessionStorage.removeItem('lostkeys.enter')}catch{}
   if(!skip&&state.list.length>1)menu()
  }
  function preferences(){
-  try{localStorage.setItem(key('preferences'),JSON.stringify({speed:pace(),hands}))}catch{}
+  try{localStorage.setItem(key('preferences'),JSON.stringify({speed:pace(),hands,easyFont:typeof easyFont==='boolean'?easyFont:false,guideLeft:typeof guideLeft==='boolean'?guideLeft:false}))}catch{}
  }
  return {key,start,preferences,menu,deleteList,exportData,importData,list:()=>{try{return read().list}catch{return [original]}},current:()=>current}
 })();

@@ -1,10 +1,10 @@
-# Chezburber and the Lost Keys — Help (12.0.0)
+# Chezburber and the Lost Keys — Help (12.4.0)
 
-This is the Help for the **12.0.0** source and desktop app. See [README](README.md) for development and test commands.
+This is the Help for the **12.4.0** source. See [README](README.md) for development and test commands.
 
 ## Download
 
-Download the Linux and Windows packages from the [12.0.0 GitHub release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.0.0):
+The published ready-made packages are on the [12.0.0 GitHub release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.0.0). Build the current 12.4.0 standalone HTML with `python3 build.py` (see below); rebuilt 12.4.0 Linux and Windows desktop packages are in `desktop/dist` after `npm run dist` and `npm run dist:win`. The 12.0.0 download files are:
 
 - **Linux AppImage:** `Chezburber-and-the-Lost-Keys-12.0.0-linux-x64.AppImage`
 - **Linux unpacked build:** `Chezburber-and-the-Lost-Keys-12.0.0-linux-x64-unpacked.zip`
@@ -17,7 +17,9 @@ The Windows zip was built on Linux and has not been run on a real Windows comput
 
 Build the standalone game with `python3 build.py`, then open `LostKeys.html` in a modern browser. It runs offline and needs no account or server.
 
-The desktop app starts full screen. `F11` toggles full screen and remembers the choice; `Ctrl+Q` quits. All other keys go to the game. On the title page, click **Play now** to continue the next route, **Typing tutorial** for typing school, **Watch video** for the posture film, **Explore** for Keycap Kingdom, or use **Players**, **Options** and **About**. The Esc pause menu has **Main menu** and **Exit game**.
+The desktop app starts full screen. `F11` toggles full screen and remembers the choice; `Ctrl+Q` quits. All other keys go to the game.
+
+The title page has one main door. **Play** is the big gold button. For a brand-new player it opens the guided tutorial flow with the posture and hand film as **Chapter 1 of 2**; choose **Start typing school** for chapter 2 or **Back to title**. For a returning player, **Play** continues Today’s practice and shows the next route and stage under the button (for example “Continue · Tumbling Dunes · Beginner”); it does not show WPM. **Explore** sits below Play: it is greyed with “Finish your first route to explore” until one route is complete, then becomes active and opens Keycap Kingdom. **Players**, **Options** and **About** stay as the small utility row. Options also lists **Typing tutorial** and **Posture & hand placement**, so previous destinations remain within two clicks. The Esc pause menu has **Main menu** and **Exit game**.
 
 Read the text across the top of the screen. The gold block is the next keystroke; press Space when the gold highlight is blank. Each correct keystroke moves the runner one tile. At five characters per word, the scrolling rate is WPM / 12 tiles per second. Four tiles of initial lead give eight seconds at 6 WPM. Incorrect taps cost time and accuracy. On-screen keys and touch input are aids; a physical keyboard is required.
 
@@ -34,9 +36,9 @@ The 21 lessons are grouped into six stages on US QWERTY:
 | Architect | 3 | Longer paragraphs (use Builder's Workshop for timed paragraphs) |
 | Master | 3 | Advanced passages and endurance |
 
-Open **Lessons → Practice with Chezburber** or choose Practice from typing school. Each lesson earns a star at 90% accuracy or better. The first twelve lessons keep their original order and names, so older stars stay valid.
+Open **Lessons → Practice with Chezburber** or choose Practice from typing school. Each lesson earns a star at 90% accuracy or better (unchanged in 12.4.0). The first twelve lessons keep their original order and names, so older stars stay valid. Lesson, warm-up and Today’s practice result screens lead with a large accuracy card, clean-run label at 100% and best streak; correct keys and WPM are a small secondary line. Stars and route unlocks keep their existing rules.
 
-**Today's practice** is the daily session. It has three parts: a warm-up on weak keys and pairs, the next stage lesson and a review passage from an earlier stage that uses current weak keys. Start it from **Continue**, **Play now** on the title page, the first item in the Practice menu, or **Start Today's practice** on the Rewards daily challenge card. A short dialog opens between parts. The lesson part earns stars and saves the next lesson.
+**Today's practice** is the daily session. It has three parts: a warm-up on weak keys and pairs, the next stage lesson and a review passage from an earlier stage that uses current weak keys. Start it from **Continue**, **Play** on the title page for a returning player, the first item in the Practice menu, or **Start Today's practice** on the Rewards daily challenge card. A short dialog opens between parts. The lesson part earns stars and saves the next lesson.
 
 **Personal practice** chooses up to three keys and two letter pairs from recent errors and slow responses. It stays untimed and mixes easy successes with new words and sentences.
 
@@ -44,11 +46,32 @@ A key is **mastered** after three separate days with at least six attempts and 9
 
 ## Reports, certificates and Parent dashboard
 
-Open **Lessons → Progress report** for the active player, or **Lessons → Parent dashboard** to compare every player on the device. The dashboard lists stars, routes, active practice time, accuracy, last practice date, mastered and under review keys and the recommended next lesson. Select a player to open a report; a report for another player is read only.
+Open **Lessons → Progress report** for the active player, or **Lessons → Parent dashboard** to compare every player on the device. The dashboard lists stars, routes, active practice time, accuracy, WPM average and best, last practice date, mastered and under review keys and the recommended next lesson. Select a player to open a report; a report for another player is read only. The dashboard copy and rows keep WPM visible for adults alongside accuracy.
 
-A report shows stage progress, accuracy by expected key on a keyboard-shaped heatmap, dated WPM and accuracy charts, recent and partial results, average response intervals for focus keys and estimated active time. Pauses and intervals over 15 seconds are excluded from active time. Short samples can vary greatly. The game cannot sense which finger was used.
+A report shows stage progress, mastery, accuracy by expected key on a keyboard-shaped heatmap, the dated **Accuracy chart** first and a visually secondary **WPM chart** below it, a Typing speed summary line with average and best WPM, accuracy-first completed result rows with WPM on a separate secondary line, partial results, average response intervals for focus keys and estimated active time. Text alternatives say “(secondary to accuracy)” for the WPM chart. Pauses and intervals over 15 seconds are excluded from active time. Short samples can vary greatly. The game cannot sense which finger was used.
 
 After earning all twelve core stars, use **Print certificate**. When a whole stage is complete, the report also offers **Print &lt;Stage&gt; certificate**. In the desktop app a certificate opens in a preview with **Print…**, **Save as PDF…** and **Close**. In a normal browser tab, Print certificate opens the browser print dialog. New statistics start when this version is first played; existing achievements are preserved.
+
+## Sibling Race
+
+Choose **Sibling Race** in title Options, the Lessons map or pause Options. It is labelled “Two players · One keyboard”. Two runners share one keyboard and one passage, each in their own lane with the same lead and scroll rules as Adventure.
+
+- The left racer types left-half keys (F-side: Q A Z W S X E D C R F V T G B). The right racer types right-half keys (J-side: Y H N U J M I K O L P and the right-hand punctuation keys). Spaces and other neutral keys do nothing.
+- Each racer types the letters of the shared passage that belong to their half. All three race passages have equal left and right key counts. A key counts only on its own half: a wrong-half key does nothing at all, so reaching across cannot cheat or grief. A wrong own-half key only resets that racer’s streak and lowers their accuracy; it costs no ground.
+- The first runner to type every own-half key reaches the key and wins. If the scroll catches both runners before either finishes, the race ends with no winner and both are celebrated.
+- Results show big accuracy and best streak for both racers, with correct keys and WPM as small secondary stats, and copy that celebrates both runners without loser-shaming.
+- Setup lets each side pick a runner from Crew art and a named player or Guest. With two named players the race uses the lower of their two stages (Beginner, Explorer or Master text). With a guest, a Beginner / Explorer / Master picker is shown.
+- Guest races work without creating a profile and never change profiles, lesson mastery, rewards or any save. Race history and key practice stats are recorded only when both racers are two different named players and **Record race** is switched On; **Race again** resets the same setup. Esc pauses both runners. Reduced motion removes bob/hop motion and freezes lane decoration; sound follows the music and sound settings.
+
+## Options and accessibility
+
+Title **Options** holds Music & sound, Rewards & wardrobe, Typing tutorial, Posture & hand placement, Lessons & routes, Parent dashboard, Builder’s Workshop, Typing pace, Letter-friendly font, Left-handed finger guide, Change runner, Sibling Race, Delete player or saved data, Adult controls and Exit game.
+
+- **Typing pace**: manual starting pace for parents and teachers (6, 12, 18, 24, 36 or 48 WPM). The play screen no longer shows a speed select. Pace suggestions appear automatically as the first focused result button after clean wins or repeated losses: **Use suggested pace · <speed> WPM**. Accepting it sets and saves the new pace and restarts the activity.
+- **Letter-friendly font**: per-profile option that turns on `body.easyread`, a local dyslexia-friendly font stack (Atkinson Hyperlegible, OpenDyslexic, Lexend, Verdana, Tahoma — no network fonts), and wider letter and word spacing in reading texts, hints, dialogs and reports. Off by default.
+- **Left-handed finger guide**: per-profile option that mirrors the hand guide, swapping the hands, finger labels and active cue left-to-right while keeping labels readable. Off by default.
+
+Both preferences save per profile and load at the next start. Existing saves without them keep the standard font and guide.
 
 ## Parent PIN and Classroom edition
 
@@ -59,6 +82,12 @@ The PIN protects Parent dashboard, reports for another player (read only), **Del
 **Adult controls** in title Options stays behind the PIN. It opens the Parent dashboard or delete list without asking again and switches **Classroom edition** on or off. Classroom edition is off by default and is saved in `lostkeys.classroom.1`.
 
 When Classroom edition is on, student-facing Options, Players, Lessons map and Practice menu entries hide **Parent dashboard** and **Delete player or saved data**. Direct calls to those functions still ask for the PIN. The toggle and Classroom text stay behind the PIN. This is the local device boundary only; a hosted classroom edition with teacher accounts and a class server is not included.
+
+![Adult controls with Classroom edition on](docs/screenshots/12.4.0/12-classroom-adult-controls.png)
+
+![Student Options in Classroom edition](docs/screenshots/12.4.0/13-classroom-student-options.png)
+
+More screens are in [SCREENSHOTS.md](SCREENSHOTS.md).
 
 ## Adventure
 
@@ -103,7 +132,7 @@ Choose a wardrobe item in Crew: None, Scarf, Hat or Backpack. Previews update al
 
 ## Posture and hands
 
-Choose **Posture & hands** in typing school or **Lessons → Posture & hand placement**. The 63-second film includes written cues, chapter selection, replay, captions/transcript and an optional Narration button. **Return to game** preserves the current attempt; **Start typing school** starts fresh at F and J. The game cannot check a child's posture. Adjust the setup for the child's comfort. The educational guidance follows OSHA computer workstation advice.
+For a brand-new player, **Play** on the title page opens the film as **Typing tutorial · Posture & hand placement** (chapter 1 of 2). Choose **Start typing school** or **Back to title**. Later, open it from **Options → Posture & hand placement**, **Lessons → Posture & hand placement**, or **Posture & hands** in typing school. The 63-second film includes written cues, chapter selection, replay, captions/transcript and an optional Narration button. In the later dialogs, **Start typing school** starts fresh at F and J and **Back** returns to where the film was opened. The game cannot check a child's posture. Adjust the setup for the child's comfort. The educational guidance follows OSHA computer workstation advice.
 
 ## Players, export and import
 
@@ -111,7 +140,7 @@ Select **Players** under the game logo. Rename Player 1 to keep existing progres
 
 Use **Export player** to save the selected player's progress as versioned JSON (`format: lostkeys-player`, version 1). Use **Import player** to load one. Import preview shows nickname, routes, stars and builds; duplicate names ask for a distinct nickname. Import validates before writing, creates a fresh player ID, verifies every record and rolls back only the new records on failure. Parent PIN and Classroom edition settings are not exported.
 
-Each profile remembers its runner, route scores, unlocks, finished projects, workshop scores, typing school completion, kingdom, hand guide setting, pace, music volume, voice settings and rewards. Profiles are local. Keep the same browser, origin and file path to keep access. Clearing site data removes profiles.
+Each profile remembers its runner, route scores, unlocks, finished projects, workshop scores, typing school completion, kingdom, hand guide visibility, letter-friendly font, left-handed mirrored guide, pace, music volume, voice settings and rewards. Font and mirror choices are stored as `easyFont` and `guideLeft` in the player’s `preferences` record (`preferences` for Player 1, `lostkeys.<id>.preferences` for other players) and are included in Export/Import. Profiles are local. Keep the same browser, origin and file path to keep access. Clearing site data removes profiles.
 
 ## Sound and voices
 

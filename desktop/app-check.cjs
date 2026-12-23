@@ -73,7 +73,7 @@ async function main(){
   await sleep(300);
   assert.equal(await entry.run('location.protocol'),'file:');
   assert.equal(await entry.run('typeof window.chezburberDesktop==="object" && typeof window.chezburberDesktop.printCertificate==="function" && typeof window.chezburberDesktop.saveCertificatePdf==="function"'),true,'desktop bridge exposed');
-  assert.equal(await entry.run('titleOpen && !$("titleScreen").hidden && $("titleMenu").children.length===7'),true,'title page ready');
+  assert.equal(await entry.run('titleOpen && !$("titleScreen").hidden && $("titleMenu").children.length===5'),true,'title page ready');
   if(shots)await entry.send('Page.captureScreenshot',{format:'png'}).then(r=>fs.writeFileSync(path.join(shots,'lk-desktop-title-check.png'),Buffer.from(r.data,'base64'))).catch(()=>{});
   // PIN setup and first gate.
   await clickText(entry.run,'Options','#titleMenu');await clickText(entry.run,'Parent dashboard');

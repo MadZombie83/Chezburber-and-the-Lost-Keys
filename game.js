@@ -16,6 +16,7 @@ const drills=[
  ['Try the full home row.','Keep your eyes on the gold key. Take your time.','asdfjkl;']
 ];
 let mode='teach',training=true,level=0,hero=0,n=0,attempts=0,step=0,t=0,scroll=0,lead=4,shown=4,hop=-4,lastKey=-4,bad=-1,hands=true,aud=true,ac,elapsed=0,remaining=0,last=performance.now(),saved={};
+let okStreak=0,bestStreak=0,easyFont=false,guideLeft=false;
 try{
  const raw=JSON.parse(localStorage.getItem(players.key('lostkeys1')));
  if(raw&&typeof raw==='object'&&!Array.isArray(raw)){
@@ -52,6 +53,7 @@ function makeCells(box,source){
 }
 let promptText='',promptCells=[];
 function ui(){
+ if(race.active)return race.ui();
  const ts=training&&step===6&&tutor.session?tutor.session():null;
  $('practice').hidden=!training||!!ts;tutor.resume();tutor.showTip();
  $('watch').hidden=!training||step===6;
@@ -83,15 +85,29 @@ function leaveTitle(){
  titleOpen=false;$('titleScreen').hidden=true;$('game').hidden=false;last=performance.now()
 }
 function reset(tutorial=false,l=level){
+ if(race.active)race.stop();
  leaveTitle();tutor.clear();job=null;shiftKey=false;
  gallery=[];
- $('game').className='';music.stop();training=tutorial;mode=tutorial?'teach':'count';level=l;step=n=attempts=elapsed=scroll=0;lead=shown=4;remaining=3;hop=bad=lastKey=-5;
+ $('game').className='';music.stop();training=tutorial;mode=tutorial?'teach':'count';level=l;step=n=attempts=elapsed=scroll=0;lead=shown=4;remaining=3;hop=bad=lastKey=-5;okStreak=bestStreak=0;
  firstClear=!unlocked(level+3);buildTrail();abilityStart();if(tutorial)lead=shown=4;
  $('banner').textContent=tutorial?'':'3';ui()
 }
+function accuracyCard(acc,streak,o={}){
+ const card=document.createElement('div');card.className='accuracyCard';
+ const big=document.createElement('strong');big.textContent=acc+'%';
+ const label=document.createElement('span');label.textContent=(o.title||'accuracy')+(o.clean?' · clean run':'');
+ const st=document.createElement('span');st.className='accStreak';st.textContent='Best streak '+streak;
+ card.append(big,label,st);
+ if(o.note){const note=document.createElement('span');note.className='accNote';note.textContent=o.note;card.append(note)}
+ const bits=[];if(o.keys!=null)bits.push(o.keys+' correct keys');if(o.speed!=null)bits.push(o.speed+' WPM');
+ if(bits.length){const small=document.createElement('small');small.textContent=bits.join(' · ');card.append(small)}
+ return card
+}
+function showStatCard(node){const box=$('statCard');if(!box)return;box.replaceChildren(node);box.hidden=false}
 function dialog(title,copy,items){
  if($('panel').className==='coaching')leaveCoach();
  gallery=[];$('panel').className='';$('opts').className='';$('heading').textContent=title;$('copy').textContent=copy;$('opts').replaceChildren();
+ const sc=$('statCard');if(sc){sc.replaceChildren();sc.hidden=true}
  let primary=null;
  for(let [label,fn,note] of items){
  let b=document.createElement('button');b.textContent=label;
@@ -104,7 +120,8 @@ function dialog(title,copy,items){
  // Keyboard-first: put focus on the first choice so Enter works at once.
  if(primary)primary.focus?.()
 }
-function back(){if(mode==='end')reset(true);else ui()}
+function back(){if(race.active){if(race.finished&&race.finished()){showTitle();return}return ui()}if(mode==='end')reset(true);else ui()}
+function hasSomeProgress(){return tutor.hasProgress()||Object.keys(saved).some(k=>k!=='hero')}
 // This uses the game's pause dialog so the trail and workshop clocks freeze too.
 const setupSteps=[["Sit back", "Let the chair support your back.", "Rest both feet on the floor or a footrest."], ["Look ahead", "Center the screen and keyboard in front of you.", "Keep your head level and relax your shoulders."], ["Relax your arms", "Keep your elbows close to your sides.", "Set the keyboard about as high as your elbows."], ["Float your wrists", "Keep your wrists in line with your arms.", "Curve your fingers gently, like holding a bubble."], ["Find the bumps", "Feel the little ridges on F and J.", "Left index on F. Right index on J."], ["Left hand", "From your pinky to your index finger,", "rest lightly on A, S, D and F."], ["Right hand", "From your index finger to your pinky,", "rest lightly on J, K, L and semicolon."], ["Tap and return", "Hover both thumbs over the spacebar.", "Tap with one thumb. Keep your fingers on the home row."], ["Your turn", "Look up and try F, then J, then Space.", "After each tap, come back home."]];
 const coachPlayer=$('coach');
@@ -124,23 +141,25 @@ function narrateFilm(t){
  voices.narration(voiceManifest.film.chapters[i],{tag:'film-'+i})
 }
 function playStep(i){
- coachPlayer.currentTime=i*7;
- coachPlayer.play().catch(()=>{}) // Native controls remain available when autoplay is blocked.
+ try{coachPlayer.currentTime=i*7}catch{}
+ try{const pr=coachPlayer.play&&coachPlayer.play();if(pr&&pr.catch)pr.catch(()=>{})}catch{} // Native controls remain available when autoplay is blocked.
  narrateFilm(i*7)
 }
 function leaveCoach(){
- coachPlayer.pause();voices.cancel();$('panel').className=''
+ try{if(coachPlayer.pause)coachPlayer.pause()}catch{}
+ voices.cancel();$('panel').className=''
 }
-function watchCoach(){
+// The guided (first-run) flow opens this film as chapter 1 of the typing tutorial.
+function watchCoach(guided=false){
  music.stop();$('notes').open=false;
- dialog('Posture & hand placement','',[
-  ['Start typing school',()=>{leaveCoach();reset(true,0)}],
-  ['Return to game',leaveCoach]
+ dialog(guided?'Typing tutorial · Posture & hand placement':'Posture & hand placement',guided?'Chapter 1 of 2 · Watch the posture and hand film, then start typing school. Use the chapter menu to replay any part.':'Nine short chapters. Use the chapter menu, then start typing school when you are ready.',[
+  ['Start typing school',()=>{leaveCoach();reset(true,0)},guided?'Chapter 2 · Typing school':'Untimed practice'],
+  [guided?'Back to title':'Back',leaveCoach]
  ]);
  $('panel').className='coaching';
  playStep(0)
 }
-$('watch').onclick=watchCoach;
+$('watch').onclick=()=>watchCoach(false);
 $('replay').onclick=()=>playStep(0);
 $('scene').onchange=()=>playStep(Number($('scene').value));
 $('narrate').onclick=()=>{
@@ -159,7 +178,7 @@ $('notes').ontoggle=()=>{if($('notes').open)coachPlayer.pause()};
 function map(){
  const rec=tutor.recommend();
  dialog('Lost Keys • '+lessons.filter((_,i)=>unlocked(i+3)).length+' / 6','Choose a route. Finish a route to unlock its companion.',[
- ['Posture & hand placement',watchCoach,'▶ 1:03'],['Keycap Kingdom',kingdom.open,'Explore & create'],['Builder’s Workshop',workshop,'Timed paragraphs'],['Practice with Chezburber',tutor.menu,tutor.count+' lessons'],['Progress report',tutor.report,'For parents'],...(guard.classroom()?[]:[['Parent dashboard',tutor.dashboard,'Compare players']]),['Typing school',()=>reset(true,0),'Untimed'],...lessons.map(([a,b],i)=>[(unlocked(i+3)?'🔑 ':'')+b,()=>chapter(i),a+(unlocked(i+3)?' · '+saved[i]+'%':'')]),[rec.note+' · '+rec.label,rec.run,'Suggested next'],['Back',back]])
+ ['Posture & hand placement',watchCoach,'▶ 1:03'],['Keycap Kingdom',kingdom.open,'Explore & create'],['Sibling Race',()=>race.open(),'Two players · One keyboard'],['Builder’s Workshop',workshop,'Timed paragraphs'],['Practice with Chezburber',tutor.menu,tutor.count+' lessons'],['Progress report',tutor.report,'For parents'],...(guard.classroom()?[]:[['Parent dashboard',tutor.dashboard,'Compare players']]),['Typing school',()=>reset(true,0),'Untimed'],...lessons.map(([a,b],i)=>[(unlocked(i+3)?'🔑 ':'')+b,()=>chapter(i),a+(unlocked(i+3)?' · '+saved[i]+'%':'')]),[rec.note+' · '+rec.label,rec.run,'Suggested next'],['Back',back]])
 }
 function result(win,afterScene=false){
  let paceTip=null;
@@ -179,12 +198,16 @@ function result(win,afterScene=false){
  }
 
  const r=Math.round(n*12/Math.max(.01,elapsed));
- dialog(win?(fresh?actors[recruit]+' unlocked!':'Key recovered!'):'The Backspacer caught up!',n+' correct keys • '+accuracy()+'% accuracy • '+r+' WPM. '+(win&&firstClear?'New kingdom landmark • +10 blocks! ':'')+wins+' enemies cleared, '+cleanWins+' clean. '+(win?'“'+cast[recruit][3]+'” '+cast[recruit][1]+' • '+cast[recruit][2]+(storageOK?'':' Progress is temporary in this browser.'):'The path kept moving. Try short, steady taps.'),[
+ const accNow=accuracy(),cleanRun=win&&accNow===100&&cleanWins===wins;
+ dialog(win?(fresh?actors[recruit]+' unlocked!':'Key recovered!'):'The Backspacer caught up!',accNow+'% accuracy · best streak '+bestStreak+(cleanRun?' · clean run':'')+' · '+n+' correct keys · '+r+' WPM. '+(win&&firstClear?'New kingdom landmark • +10 blocks! ':'')+wins+' enemies cleared, '+cleanWins+' clean. '+(win?'“'+cast[recruit][3]+'” '+cast[recruit][1]+' • '+cast[recruit][2]+(storageOK?'':' Progress is temporary in this browser.'):'The path kept moving. Try short, steady taps.'),[
+ ...(tip?[['Use suggested pace · '+tip.speed+' WPM',()=>{setPace(tip.speed);reset()},tip.faster?'Suggested after clean wins · faster pace':'Suggested after repeated losses · slower pace']]:[]),
  ...(win?[['Play as '+actors[recruit],()=>{choose(recruit);chapter((level+1)%6)},level<5?'Next route':'First route']]:[]),
- ...(win&&level<5?[['Next route',()=>chapter(level+1)]]:[]),['Play again',()=>reset()],...(!win&&$('speed').selectedIndex>0?[['Slow down',()=>{$('speed').selectedIndex--;reset()}]]:[]),...(tip?[[(tip.faster?'Try faster · ':'Try slower · ')+tip.speed+' WPM',()=>{$('speed').selectedIndex=[6,12,18,24,36,48].indexOf(tip.speed);players.preferences();reset()},'Optional pace suggestion']]:[]),['Visit kingdom',kingdom.open],['All lessons',map],['Back to school',()=>reset(true,0)]])
+ ...(win&&level<5?[['Next route',()=>chapter(level+1)]]:[]),['Play again',()=>reset()],['Visit kingdom',kingdom.open],['All lessons',map],['Back to school',()=>reset(true,0)]])
+ showStatCard(accuracyCard(accNow,bestStreak,{clean:cleanRun,keys:n,speed:r}));
  if(win){let box=document.createElement('div');box.className='prize';portrait(box,recruit);$('opts').prepend(box)}
 }
 function press(k){
+ if(race.active)return race.press(k);
  if($('realm').open)return;
  if(job&&!$('panel').open)return typeBlock(k);
  if($('panel').open||!['teach','run'].includes(mode))return;
@@ -192,8 +215,9 @@ function press(k){
  attempts++;
  const expected=training&&step===6?text()[n]:key();
  tutor.note(expected,k===expected);shiftKey=false;
- if(k!==expected){if(!training&&currentFoe()){counterattack(currentFoe());if(mode==='end')return}streak=0;if(!training&&hero===5){slow=1;flare('Glow!')}bad=t+.32;tone(130);if(training&&!($('toast')&&$('toast').hidden===false))$('banner').textContent='Try again';ui();return}
+ if(k!==expected){okStreak=0;if(!training&&currentFoe()){counterattack(currentFoe());if(mode==='end')return}streak=0;if(!training&&hero===5){slow=1;flare('Glow!')}bad=t+.32;tone(130);if(training&&!($('toast')&&$('toast').hidden===false))$('banner').textContent='Try again';ui();return}
  if(training)$('banner').textContent='';
+ okStreak++;if(okStreak>bestStreak)bestStreak=okStreak;
  if(!training){stepJump();foeHit()}
  kingdom.earn(training&&step===5&&n===text().length-1);
  n++;bad=-1;lastKey=t;tone(440*2**((Jukebox.songs[training?0:level+1][2]+[0,4,7,12,7][n%5]-69)/12));
@@ -218,13 +242,42 @@ function optionsMenu(){
  dialog('Options','Sound, rewards, lessons and more.',[
   ['Music & sound',()=>$('music').onclick(),'Volume and typing sounds'],
   ['Rewards & wardrobe',()=>rewards.open(),'Treasures, hats and seasons'],
+  ['Typing tutorial',()=>reset(true,0),'Start at lesson 1'],
+  ['Posture & hand placement',()=>watchCoach(false),'▶ 1:03 · 9 chapters'],
   ['Lessons & routes',map,'Six routes, '+tutor.count+' lessons'],
+  ...(hasSomeProgress()?[['Keycap Kingdom',()=>kingdom.open(),'Explore & create']]:[]),
   ...(guard.classroom()?[]:[['Parent dashboard',tutor.dashboard,'Compare players']]),
   ['Builder’s Workshop',()=>workshop(),'Timed paragraphs'],
+  ['Typing pace',paceMenu,pace()+' WPM · parents & teachers'],
+  ['Letter-friendly font',()=>{setEasyFont(!easyFont);players.preferences();optionsMenu()},easyFont?'On · easier letter shapes':'Off · standard font'],
+  ['Left-handed finger guide',()=>{setGuideLeft(!guideLeft);players.preferences();optionsMenu()},guideLeft?'On · guide mirrored':'Off · standard guide'],
   ['Change runner',crew,actors[hero]],
+  ['Sibling Race',()=>race.open(),'Two players · One keyboard'],
   ...(guard.classroom()?[]:[['Delete player or saved data',()=>players.deleteList(),'Remove players or progress']]),
   ['Adult controls',guard.adultControls,'Parent PIN'],
   ['Exit game',exitGame]
+ ])
+}
+function setEasyFont(on){
+ easyFont=!!on;
+ if(document.body&&document.body.classList){if(easyFont)document.body.classList.add('easyread');else document.body.classList.remove('easyread')}
+ return easyFont
+}
+function setGuideLeft(on){
+ guideLeft=!!on;lastGuide='';
+ if(!titleOpen&&typeof ui==='function')ui();
+ return guideLeft
+}
+function setPace(speed){
+ const sel=$('speed'),idx=[6,12,18,24,36,48].indexOf(Number(speed));
+ if(idx<0)return false;
+ sel.selectedIndex=idx;sel.value=String(speed);players.preferences();return true
+}
+function paceMenu(){
+ const cur=pace();
+ dialog('Typing pace','Choose the starting typing pace for this player. The game suggests a faster or slower pace after clean wins or repeated losses. Manual pace choice lives here for parents and teachers.',[
+  ...[6,12,18,24,36,48].map(s=>[(s===cur?'✓ ':'')+s+' WPM',()=>setPace(s),s===cur?'Current pace':(s<cur?'Slower':'Faster')]),
+  ['Back',()=>{}]
  ])
 }
 function aboutGame(){
@@ -232,12 +285,14 @@ function aboutGame(){
 }
 function titleMenu(){
  const keys=lessons.filter((_,i)=>unlocked(i+3)).length;
+ const fresh=!tutor.hasProgress()&&keys===0;
+ const stage=tutor.stageFor().name;
+ const nextRoute=lessons.find((_,i)=>!unlocked(i+3));
+ const playNote=fresh?'Start typing school · '+(nextRoute?nextRoute[1]:'Gearworks')+' · '+stage:'Continue · '+(nextRoute?nextRoute[1]:'Today’s practice')+' · '+stage;
  const items=[
-  ['▶ Play now','Today’s practice · '+pace()+' WPM',()=>tutor.today(),'play',false],
-  ['Typing tutorial','Guided practice',()=>reset(true,0),'',false],
-  ['Watch video','Posture & hands · 1:03',watchCoach,'',false],
-  ['Explore',keys+' / 6 keys',()=>kingdom.open(),'explore',false],
-  [$('players').textContent||'Players · Player 1','',()=>$('players').onclick(),'mini',false],
+  ['▶ Play',playNote,()=>{if(fresh)watchCoach(true);else startGame(()=>tutor.today())()},'play',true],
+  ['Explore',keys?'Keycap Kingdom · '+keys+' / 6 keys':'Finish your first route to explore',()=>kingdom.open(),'explore',false],
+  [$('players').textContent||'Players · Player 1','',()=>$('players').onclick(),'mini',true],
   ['Options','',optionsMenu,'mini',true],
   ['About','',aboutGame,'mini',true]
  ];
@@ -245,7 +300,9 @@ function titleMenu(){
  for(const [label,note,fn,cls,stays] of items){
   const b=document.createElement('button');b.className=cls;b.textContent=label;
   if(note){const s=document.createElement('small');s.textContent=note;b.append(s)}
-  b.onclick=stays?fn:startGame(fn);$('titleMenu').append(b)
+  if(cls==='explore'&&!keys){b.disabled=true;b.className='explore locked';b.title='Finish your first route to explore'}
+  else b.onclick=stays?fn:startGame(fn);
+  $('titleMenu').append(b)
  }
 }
 let panelClosedAt=-1e9;
@@ -254,10 +311,11 @@ function exitConfirm(){
  dialog('Exit game?','Close Chezburber and the Lost Keys? Your progress is saved.',[['Keep playing',()=>{}],['Exit game',exitGame]])
 }
 function showTitle(){
+ if(race.active)race.stop();
  if($('realm').open)$('realm').close();
  music.stop();titleOpen=true;$('game').hidden=true;$('titleScreen').hidden=false;titleMenu()
 }
-function pause(){if(titleOpen)return;if($('panel').open)return;if(job)return buildPause();if(!$('panel').open)dialog('Trail paused','Your position is frozen.',[['Resume',back],['Change runner',crew],['Lessons',map],['Restart',()=>reset(training)],['Main menu',showTitle],['Exit game',exitGame]])}
+function pause(){if(titleOpen)return;if(race.active)return race.pause();if($('panel').open)return;if(job)return buildPause();if(!$('panel').open)dialog('Trail paused','Your position is frozen.',[['Resume',back],['Change runner',crew],['Lessons',map],['Restart',()=>reset(training)],['Main menu',showTitle],['Exit game',exitGame]])}
 $('crew').onclick=crew;$('map').onclick=map;$('pause').onclick=pause;$('build').onclick=workshop;$('rewards').onclick=()=>rewards.open();
 
 $('shift').onclick=()=>{if(job||training&&step===6){shiftKey=!shiftKey;ui()}};
@@ -286,6 +344,7 @@ $('board').onpointerdown=e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!training&&!$('realm').open)pause()});
 function tick(now){
  const dt=Math.max(0,(now-last)/1000);last=Math.max(now,last);if($('panel').open||$('realm').open)return;t+=dt;
+ if(race.active){race.tick(dt);return}
  if(job){buildTick(dt);return}
  if(mode==='count'){
  remaining-=dt;$('banner').textContent=Math.ceil(remaining);
@@ -296,7 +355,7 @@ function tick(now){
  stats();if(lead<=scroll)result(false)
  }
 }
-function frame(now){if($('realm').open){last=now;kingdom.paint(now);requestAnimationFrame(frame);return}tick(now);music.refresh();if(gallery.length&&$('panel').open)animateGallery(now);else{if(job)island();else world();if(mode!=='story'&&!job?.done)board()}requestAnimationFrame(frame)}
+function frame(now){if($('realm').open){last=now;kingdom.paint(now);requestAnimationFrame(frame);return}tick(now);music.refresh();if(race.active)race.paint(now);else if(gallery.length&&$('panel').open)animateGallery(now);else{if(job)island();else world();if(mode!=='story'&&!job?.done)board()}requestAnimationFrame(frame)}
 players.start();fit();new ResizeObserver(fit).observe($('sky'));ui();showTitle();requestAnimationFrame(frame);
 
 new ResizeObserver(showPage).observe($('passage'));
