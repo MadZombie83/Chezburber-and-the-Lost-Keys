@@ -1,7 +1,7 @@
 {
   "name": "chezburber-lost-keys",
   "productName": "Chezburber and the Lost Keys",
-  "version": "12.4.0",
+  "version": "12.5.0",
   "description": "Chezburber and the Lost Keys, a typing adventure game.",
   "main": "main.js",
   "private": true,
@@ -10,8 +10,11 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --linux AppImage dir",
-    "dist:win": "electron-builder --win zip",
-    "dist:all": "electron-builder --linux AppImage dir --win zip"
+    "dist:win": "electron-builder --win nsis msi zip",
+    "dist:win:setup": "electron-builder --win nsis",
+    "dist:win:msi": "electron-builder --win msi",
+    "dist:win:zip": "electron-builder --win zip",
+    "dist:all": "electron-builder --linux AppImage dir --win nsis msi zip"
   },
   "devDependencies": {
     "electron": "^45.8.2",
@@ -42,9 +45,50 @@
     },
     "win": {
       "target": [
-        "zip"
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "msi",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "icon": "assets/LostKeys.ico",
+      "artifactName": "Chezburber-and-the-Lost-Keys-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Chezburber and the Lost Keys",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "assets/LostKeys.ico",
+      "uninstallerIcon": "assets/LostKeys.ico",
+      "artifactName": "Chezburber-and-the-Lost-Keys-${version}-win-${arch}-setup.${ext}"
+    },
+    "msi": {
+      "oneClick": false,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Chezburber and the Lost Keys",
+      "upgradeCode": "{F6333825-F62E-53DF-BA72-AA4D96F35592}",
       "artifactName": "Chezburber-and-the-Lost-Keys-${version}-win-${arch}.${ext}"
     }
   },
