@@ -4,11 +4,11 @@ This is the Help for the **12.4.0** source. See [README](README.md) for developm
 
 ## Download
 
-The published ready-made packages are on the [12.0.0 GitHub release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.0.0). Build the current 12.4.0 standalone HTML with `python3 build.py` (see below); rebuilt 12.4.0 Linux and Windows desktop packages are in `desktop/dist` after `npm run dist` and `npm run dist:win`. The 12.0.0 download files are:
+The published ready-made packages are on the [12.4.0 GitHub release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.4.0). Build the current 12.4.0 standalone HTML with `python3 build.py` (see below); rebuilt 12.4.0 Linux and Windows desktop packages are also in `desktop/dist` after `npm run dist` and `npm run dist:win`. The 12.4.0 download files are:
 
-- **Linux AppImage:** `Chezburber-and-the-Lost-Keys-12.0.0-linux-x64.AppImage`
-- **Linux unpacked build:** `Chezburber-and-the-Lost-Keys-12.0.0-linux-x64-unpacked.zip`
-- **Windows zip:** `Chezburber-and-the-Lost-Keys-12.0.0-win-x64.zip`
+- **Linux AppImage:** `Chezburber-and-the-Lost-Keys-12.4.0-linux-x64.AppImage`
+- **Linux unpacked build:** `Chezburber-and-the-Lost-Keys-12.4.0-linux-x64-unpacked.zip`
+- **Windows zip:** `Chezburber-and-the-Lost-Keys-12.4.0-win-x64.zip`
 - **Checksums:** `SHA256SUMS.txt`
 
 The Windows zip was built on Linux and has not been run on a real Windows computer. To build from source instead, see [Desktop app and print/PDF](#desktop-app-and-printpdf) below.
