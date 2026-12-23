@@ -1,0 +1,9 @@
+set -euo pipefail
+deb=$(ls desktop/dist/*-linux-amd64.deb)
+dpkg-deb --info "$deb"
+root="$RUNNER_TEMP/lk-deb"
+rm -rf "$root"
+dpkg-deb -x "$deb" "$root"
+exe=$(find "$root" -type f -name chezburber -perm -u+x | head -1)
+if [ -z "$exe" ]; then echo 'chezburber executable not found in the deb' >&2; exit 1; fi
+node desktop/app-check.cjs "$exe"

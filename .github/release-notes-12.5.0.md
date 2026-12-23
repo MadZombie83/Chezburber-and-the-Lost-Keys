@@ -1,35 +1,52 @@
-Chezburber and the Lost Keys 12.5.0 — Windows packages with install rollback
+Chezburber and the Lost Keys 12.5.0 — Windows, Linux, Chromebook and macOS packages
 
-A keyboard-first typing adventure with six routes, 21 lessons and an offline desktop app. The game and all player saves are unchanged from 12.4.0. This release adds Windows installers, including automatic rollback of a failed install.
+A keyboard-first typing adventure with six routes, 21 lessons and an offline desktop app. The game and all player saves are unchanged from 12.4.0. This release adds Windows installers with automatic rollback of a failed install, Linux AppImage, Flatpak and Debian packages, a Chromebook package and macOS packages.
 
 ## Downloads
 
 - **Windows MSI (x64):** `Chezburber-and-the-Lost-Keys-12.5.0-win-x64.msi`
 - **Windows setup program (x64):** `Chezburber-and-the-Lost-Keys-12.5.0-win-x64-setup.exe`
 - **Windows portable zip (x64):** `Chezburber-and-the-Lost-Keys-12.5.0-win-x64.zip`
-- **Checksums:** `SHA256SUMS.txt` covers these three files.
+- **Linux AppImage (x86_64):** `Chezburber-and-the-Lost-Keys-12.5.0-linux-x86_64.AppImage`
+- **Linux Flatpak bundle (x86_64):** `Chezburber-and-the-Lost-Keys-12.5.0-linux-x86_64.flatpak`
+- **Linux Debian package (amd64):** `Chezburber-and-the-Lost-Keys-12.5.0-linux-amd64.deb` — for Debian or Ubuntu and the ChromeOS Linux container.
+- **Chromebook package:** `Chezburber-and-the-Lost-Keys-12.5.0-chromebook.zip` — standalone offline game for Chrome in a Chromebook browser, with notes for the Linux container.
+- **macOS universal DMG:** `Chezburber-and-the-Lost-Keys-12.5.0-mac-universal.dmg` — Intel and Apple silicon.
+- **macOS universal zip:** `Chezburber-and-the-Lost-Keys-12.5.0-mac-universal.zip` — Intel and Apple silicon.
+- **Checksums:** `SHA256SUMS.txt` covers all the files above.
 
 The MSI uses Windows Installer rollback. If an MSI install fails, Windows Installer removes the changes from the failed install. A newer MSI blocks an older MSI; to go back to an older version, uninstall the newer MSI, then install the older MSI. Player saves stay.
 
-The setup program backs up the current installation before an upgrade. If the new version fails to install, setup restores the previous files, shortcuts and uninstall entry. To go back to an older setup version, run the older setup program; player saves stay.
+The setup program backs up the current installation before an upgrade. If the new version fails to install, setup restores the previous files, shortcuts and uninstall entry. If a restore step also fails, setup keeps the restored files or the backup for recovery, exits with code 2 and does not report that the previous version was restored. To go back to an older setup version, run the older setup program; player saves stay.
 
-Both installers keep player saves in `%APPDATA%\Chezburber` on uninstall. The portable zip needs no install. Linux AppImage and unpacked packages for 12.4.0 remain on the [12.4.0 release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.4.0).
+Both Windows installers keep player saves in `%APPDATA%\Chezburber` on uninstall. The portable zip needs no install.
+
+On Linux, run the AppImage (`chmod +x` then run it), install the Flatpak bundle with `flatpak install --user ./Chezburber-and-the-Lost-Keys-12.5.0-linux-x86_64.flatpak` and run `flatpak run com.chezburber.lostkeys`, or install the Debian package with `sudo apt install ./Chezburber-and-the-Lost-Keys-12.5.0-linux-amd64.deb`. On a Chromebook, open `LostKeys.html` from the Chromebook zip in Chrome, or install the Debian package in the ChromeOS Linux container. On macOS, open the DMG and copy the app to Applications, or unzip the zip and move the app to Applications.
+
+Linux 12.4.0 AppImage and unpacked packages remain on the [12.4.0 release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.4.0).
 
 ## Changes in 12.5.0
 
 - Added a Windows x64 MSI package with Windows Installer rollback on failure. Build with `npm run dist:win:msi`; `npm run dist:win` and `npm run dist:all` now include the MSI.
-- Added rollback to the NSIS Windows setup program. Before an upgrade removes the installed version, setup copies the current files and registry entries to a sibling backup folder. If the new version fails, setup restores the previous files, shortcuts and uninstall entry. A successful install removes the backup.
-- Added Windows checks for MSI install, uninstall, save retention and failed-install rollback, plus setup install, failed-upgrade rollback, successful reinstall, uninstall, shortcut removal and save retention. Checks run on real Windows Server 2022 and 2025 GitHub runners.
+- Added rollback to the NSIS Windows setup program. Before an upgrade removes the installed version, setup copies the current files and registry entries to a sibling backup folder. If the new version fails, setup restores the previous files, shortcuts and uninstall entry. A successful install removes the backup. If a restore step fails, setup keeps the restored files or the backup, exits with code 2 and does not report success.
+- Added Windows checks for MSI install, uninstall, save retention and failed-install rollback, plus setup install, failed-upgrade rollback, a forced failed restore (exit code 2, no success message and kept recovery files), successful reinstall, uninstall, shortcut removal and save retention. Checks run on real Windows Server 2022 and 2025 GitHub runners.
+- Added Linux packages built with electron-builder: x86_64 AppImage, x86_64 Flatpak bundle (Freedesktop runtime 25.08 and Electron base app 25.08) and amd64 Debian package. `npm run dist:linux` builds all of them; `dist:flatpak` and `dist:deb` build one each.
+- Added a Chromebook zip with the standalone offline game and Chromebook notes. ChromeOS can also use the Debian package in the Linux development container.
+- Added macOS universal (Intel and Apple silicon) DMG and zip packages. `npm run dist:mac` builds both on macOS.
+- The desktop workflow now builds and checks Linux packages on Ubuntu (AppImage, Flatpak bundle and Debian package with `desktop/app-check.cjs`) and macOS packages on macOS (DMG and zip with `desktop/app-check.cjs`), then publishes all files with one `SHA256SUMS.txt` to release 12.5.0.
+- `desktop/app-check.cjs` now runs natively on macOS and uses `CHEZBURBER_USER_DATA` for a throwaway profile on all platforms.
 - Windows source builds now work. `build.py` reads and writes HTML and script files as UTF-8, so `python build.py` no longer fails on Windows with `UnicodeDecodeError`.
-- `desktop/app-check.cjs` now runs natively on Windows and uses a throwaway `--user-data-dir` profile so checks do not touch real saves.
-- `scripts/build-packages.py` now copies only packages for the current version and writes `SHA256SUMS.txt`.
+- `desktop/app-check.cjs` runs natively on Windows and uses a throwaway profile so checks do not touch real saves.
+- `scripts/build-packages.py` now copies only packages for the current version, builds Chromebook packages and writes `SHA256SUMS.txt`.
 
 ## Checks and limits
 
-- Built and checked on GitHub Actions Windows Server 2022 and 2025 runners. The checks are silent installs and uninstalls; the interactive setup pages were not clicked through.
-- A physical Windows 10 or 11 home PC was not tested.
-- The packages are not code-signed. Windows SmartScreen can show an unknown-publisher warning. Signing with your own trusted certificate is documented in `desktop/README.md` (`CSC_LINK`, `CSC_KEY_PASSWORD`). No certificate is included.
-- Check `SHA256SUMS.txt` before opening a package: run `Get-FileHash -Algorithm SHA256 <file>` in PowerShell and compare the value.
+- Built and checked on GitHub Actions Windows Server 2022 and 2025 runners. The Windows checks are silent installs and uninstalls; the interactive setup pages were not clicked through.
+- The forced restore-failure check uses a test-only build of the setup. It checks exit code 2, the restore-failure message (no success message) and the kept recovery files. It does not click an interactive message box.
+- Linux packages are built and checked on an Ubuntu GitHub runner under Xvfb. The Flatpak bundle is installed and run before the packaged-app check. A physical Chromebook was not tested; ChromeOS was not available in CI.
+- macOS packages are built and checked on a macOS GitHub runner. A physical Mac with a home user account was not tested.
+- Windows packages are not code-signed; Windows SmartScreen can show an unknown-publisher warning. The macOS app is ad-hoc signed only and is not Developer ID signed or notarized, so macOS Gatekeeper can warn. The Flatpak bundle is not signed with a repository key. To use your own signing certificates, see `desktop/README.md`.
+- Check `SHA256SUMS.txt` before opening a package: run `Get-FileHash -Algorithm SHA256 <file>` in PowerShell, `sha256sum -c SHA256SUMS.txt` on Linux or macOS, and compare the value.
 
 Saves stay in the app's own profile folder, separate from browser saves. Use **Players → Export player** for backups. The parent PIN and local Classroom edition boundary are included; there is no hosted classroom server.
 

@@ -7,9 +7,14 @@
   "private": true,
   "author": "Chezburber Studios",
   "license": "UNLICENSED",
+  "homepage": "https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --linux AppImage dir",
+    "dist:linux": "electron-builder --linux AppImage flatpak deb dir",
+    "dist:flatpak": "electron-builder --linux flatpak",
+    "dist:deb": "electron-builder --linux deb",
+    "dist:mac": "electron-builder --mac dmg zip --universal",
     "dist:win": "electron-builder --win nsis msi zip",
     "dist:win:setup": "electron-builder --win nsis",
     "dist:win:msi": "electron-builder --win msi",
@@ -41,7 +46,27 @@
       "category": "Game",
       "executableName": "chezburber",
       "icon": "assets/icon.png",
-      "syncDesktopName": true
+      "syncDesktopName": true,
+      "artifactName": "Chezburber-and-the-Lost-Keys-${version}-linux-${arch}.${ext}"
+    },
+    "flatpak": {
+      "runtimeVersion": "25.08",
+      "baseVersion": "25.08",
+      "useWaylandFlags": true
+    },
+    "deb": {
+      "maintainer": "Chezburber Studios <chezburbermerch@gmail.com>",
+      "packageCategory": "games"
+    },
+    "mac": {
+      "category": "public.app-category.games",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Chezburber-and-the-Lost-Keys-${version}-mac-${arch}.${ext}"
     },
     "win": {
       "target": [

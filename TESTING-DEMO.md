@@ -25,9 +25,9 @@ node browser-check.cjs
 node desktop/app-check.cjs
 ```
 
-`browser-check.cjs` needs Node 22+ and Chrome or Chromium. `desktop/app-check.cjs` checks the packaged desktop build. On Linux it uses `xvfb-run` when no display is set and a throwaway `XDG_CONFIG_HOME`; on Windows it runs the `.exe` directly with `--user-data-dir` pointing at a throwaway profile. These checks must not touch the real `~/.config/Chezburber` folder or the real Windows save folder.
+`browser-check.cjs` needs Node 22+ and Chrome or Chromium. `desktop/app-check.cjs` checks the packaged desktop build. On Linux it uses `xvfb-run` when no display is set and a throwaway `XDG_CONFIG_HOME`; on Windows it runs the `.exe` directly; on macOS it runs the app executable directly. All platforms set `CHEZBURBER_USER_DATA` to a throwaway profile so checks never touch the real save folder.
 
-Real Windows checks run in GitHub Actions (`workflow_dispatch` on `.github/workflows/windows.yml`). They run on `windows-2022` and `windows-2025`, download and verify the public 12.4.0 zip, build the current Windows MSI, setup and zip, and run the full app check on each package. The MSI check runs each command with a 180-second timeout, prints start, wait, exit and elapsed progress lines, and prints log tails on failure. It covers silent install, shortcuts, uninstall with the save folder kept, failed-install rollback from a blocked file, and cleanup. The setup check covers silent install, shortcuts, failed-upgrade rollback of old files, shortcuts, uninstall entry and install registry key, successful reinstall, uninstall with the save folder kept, and shortcut removal. If a setup restore step fails, setup keeps any restored files or the backup, exits with an error and does not report success. The Windows Server 2022 job writes `SHA256SUMS.txt` and uploads the tested MSI, setup, zip and checksums as the `windows-tested-12.5.0` artifact. The 12.5.0 files on the GitHub release come from that tested artifact and match `SHA256SUMS.txt`.
+Desktop checks run in GitHub Actions (`workflow_dispatch` on `.github/workflows/windows.yml`). On `windows-2022` and `windows-2025` the workflow downloads and verifies the public 12.4.0 zip, builds the current Windows MSI, setup and zip, and runs the full app check on each package. The MSI check runs each command with a 180-second timeout, prints start, wait, exit and elapsed progress lines, and prints log tails on failure. It covers silent install, shortcuts, uninstall with the save folder kept, failed-install rollback from a blocked file, and cleanup. The setup check covers silent install, shortcuts, failed-upgrade rollback of old files, shortcuts, uninstall entry and install registry key, successful reinstall, uninstall with the save folder kept, and shortcut removal. A separate forced restore-failure setup is built with test-only defines; its test checks exit code 2, that the success message is not used, that the failure message names the kept recovery folder, and that the restored game files and saved `lk-install.reg` and `lk-uninstall.reg` files remain. On `ubuntu-24.04` the workflow builds the x86_64 AppImage, x86_64 Flatpak bundle (Freedesktop runtime 25.08 and Electron base app 25.08), amd64 Debian package and Chromebook zip, then runs `desktop/app-check.cjs` on the AppImage, the installed Flatpak bundle and the executable extracted from the Debian package. On `macos-latest` it builds the universal DMG and zip, mounts the DMG and extracts the zip, and runs `desktop/app-check.cjs` on both apps. The publish job downloads the Windows, Linux and macOS artifacts, writes one `SHA256SUMS.txt` covering all release files, checks it with `sha256sum -c`, and uploads everything to release 12.5.0 and updates the release notes. The 12.5.0 files on the GitHub release come from those tested artifacts and match `SHA256SUMS.txt`.
 
 ## What is checked
 
@@ -40,16 +40,20 @@ Real Windows checks run in GitHub Actions (`workflow_dispatch` on `.github/workf
 - MIDI and sound playback state, plus desktop PDF/print bridge handlers.
 - 320 daily-reward layout cases.
 - Real headless Chrome checks at seven window sizes, PIN and Classroom flows, keyboard practice, certificate preview, offline behavior and a long stress run.
-- Packaged Linux app and AppImage under Xvfb.
-- Real Windows runners (Windows Server 2022 and 2025): the public 12.4.0 zip, the current 12.5.0 MSI, setup and zip, the full packaged-app check, MSI install rollback, setup failed-upgrade rollback, reinstall, desktop and Start menu shortcuts, uninstall, shortcut removal, and save-folder retention.
+- Packaged Linux app and AppImage under Xvfb, plus the Flatpak bundle and extracted Debian package on an Ubuntu runner.
+- Chromebook zip contents: standalone `LostKeys.html`, Chromebook notes and license.
+- Real Windows runners (Windows Server 2022 and 2025): the public 12.4.0 zip, the current 12.5.0 MSI, setup and zip, the full packaged-app check, MSI install rollback, setup failed-upgrade rollback, forced restore failure (exit code 2, no success message, kept recovery files), reinstall, desktop and Start menu shortcuts, uninstall, shortcut removal, and save-folder retention.
 - Windows source build with `python3 build.py` and `npm run dist:win` (after fixing UTF-8 reads in `build.py`).
+- macOS universal DMG and zip built on a macOS runner and checked with the packaged-app check.
+- Flatpak build with runtime 25.08 and the Electron base app; bundle install and run under Xvfb.
 
 ## What is not checked
 
 - A physical Windows 10 or 11 home PC. The Windows checks use real Windows Server 2022 and 2025 runners.
-- The interactive setup pages (folder choice, options, finish-page launch). The automated Windows checks use the silent install path.
+- The interactive setup pages (folder choice, options, finish-page launch) and message-box clicks. The automated Windows checks use the silent install path; the forced restore-failure test checks the message text through a test-only log.
 - A real code-signed Windows package and the SmartScreen reputation flow. Unsigned packages are checked; signing steps are documented but no certificate is included.
-- A physical Chromebook. Chrome file:// play was tested on Linux.
+- macOS Gatekeeper, notarization and a physical Mac with a home user account. The DMG and zip are checked on a macOS runner with an ad-hoc signed app.
+- A physical Chromebook or ChromeOS Linux container. The standalone game is checked in Chrome on Linux; the Chromebook zip and Debian package are built and checked on Ubuntu.
 - A real printed page, touch hardware or a hosted Classroom Edition.
 - Real screen-reader acceptance. Voice narration uses optional local device speech and stays silent when no local voice exists.
 

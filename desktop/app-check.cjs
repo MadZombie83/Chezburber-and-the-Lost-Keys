@@ -2,17 +2,24 @@
 // Usage: node desktop/app-check.cjs [path-to-executable]
 // Linux: uses xvfb-run when DISPLAY is not set and a throwaway XDG_CONFIG_HOME.
 // Windows: runs the .exe directly with throwaway APPDATA and LOCALAPPDATA (never the real save folder).
+// macOS: runs the .app executable directly with a throwaway profile.
+// All platforms: CHEZBURBER_USER_DATA points the app at a throwaway profile.
 const {spawn,spawnSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),net=require('net'),assert=require('assert');
 const {setTimeout:sleep}=require('timers/promises');
 const shots=process.env.SHOTS||'';
 function freePort(){return new Promise((res,rej)=>{const s=net.createServer();s.once('error',rej);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>res(p))})})}
 function launch(exe,port,config){
- const nativeWin=process.platform==='win32',wineWin=!nativeWin&&exe.toLowerCase().endsWith('.exe'),direct=nativeWin||!!process.env.DISPLAY;
+ const nativeWin=process.platform==='win32',nativeMac=process.platform==='darwin',wineWin=!nativeWin&&!nativeMac&&exe.toLowerCase().endsWith('.exe'),direct=nativeWin||nativeMac||!!process.env.DISPLAY;
  const env={...process.env};
+ const userData=path.join(config,'userdata');
+ env.CHEZBURBER_USER_DATA=userData;
  if(nativeWin){
   // Native Windows: isolate Electron's profile and caches inside the throwaway config folder.
   env.APPDATA=path.join(config,'appdata');env.LOCALAPPDATA=path.join(config,'localappdata');
   fs.mkdirSync(env.APPDATA,{recursive:true});fs.mkdirSync(env.LOCALAPPDATA,{recursive:true});
+ }else if(nativeMac){
+  // macOS: keep the saved game profile inside the throwaway config folder.
+  fs.mkdirSync(userData,{recursive:true});
  }else{
   Object.assign(env,{XDG_CONFIG_HOME:config,XDG_SESSION_TYPE:'x11',WAYLAND_DISPLAY:'',APPIMAGE_EXTRACT_AND_RUN:'1'});
  }
@@ -23,8 +30,10 @@ function launch(exe,port,config){
   const wine=process.env.WINE||'wine64',args=['--no-sandbox','--disable-gpu','--disable-software-rasterizer','--remote-debugging-port='+port];
   cmd=direct?wine:'xvfb-run';argv=direct?[exe,...args]:['-a','-s','-screen 0 1366x768x24',wine,exe,...args];
   logPath=path.join(config,'wine-log-'+port+'.txt');fd=fs.openSync(logPath,'a');
+ }else if(nativeMac){
+  cmd=exe;argv=['--disable-gpu','--remote-debugging-port='+port,'--user-data-dir='+userData];
  }else if(nativeWin){
-  cmd=exe;argv=['--disable-gpu','--remote-debugging-port='+port,'--user-data-dir='+path.join(config,'profile')];
+  cmd=exe;argv=['--disable-gpu','--remote-debugging-port='+port,'--user-data-dir='+userData];
  }else{
   const args=['--ozone-platform=x11','--remote-debugging-port='+port];
   cmd=direct?exe:'xvfb-run';argv=direct?args:['-a','-s','-screen 0 1366x768x24',exe,...args];
@@ -33,7 +42,7 @@ function launch(exe,port,config){
  if(fd!==undefined)fs.closeSync(fd);
  let err='';if(!wineWin)child.stderr.on('data',d=>{err+=d;if(err.length>4000)err=err.slice(-4000)});
  const getErr=()=>{if(wineWin){try{return fs.readFileSync(logPath,'utf8').slice(-4000)}catch{return ''}}return err};
- return {child,getErr,isWine:wineWin,isNativeWin:nativeWin,prefix:env.WINEPREFIX};
+ return {child,getErr,isWine:wineWin,isNativeWin:nativeWin,isNativeMac:nativeMac,prefix:env.WINEPREFIX};
 }
 async function connect(port,child,getErr){
  let page;
@@ -79,7 +88,7 @@ async function stopChild(l){
  if(l.child.exitCode===null){try{l.child.kill('SIGKILL')}catch{}}
 }
 async function main(){
- const defaultExe=process.platform==='win32'?path.join(__dirname,'dist','win-unpacked','Chezburber and the Lost Keys.exe'):path.join(__dirname,'dist','linux-unpacked','chezburber');
+ const defaultExe=process.platform==='win32'?path.join(__dirname,'dist','win-unpacked','Chezburber and the Lost Keys.exe'):process.platform==='darwin'?path.join(__dirname,'dist','mac-universal','Chezburber and the Lost Keys.app','Contents','MacOS','Chezburber and the Lost Keys'):path.join(__dirname,'dist','linux-unpacked','chezburber');
  const exe=process.argv[2]?path.resolve(process.argv[2]):defaultExe;
  assert(fs.existsSync(exe),'packaged executable not found: '+exe);
  const config=fs.mkdtempSync(path.join(os.tmpdir(),'lk-desktop-check-'));
@@ -163,7 +172,7 @@ async function main(){
   assert.equal(entry.errors.length,0,'page errors after restart: '+entry.errors.join(' | '));
   await closeApp(entry);
   await sleep(300);await stopChild(l);
-  console.log('Pass: '+(l.isWine?'Windows build (Wine)':l.isNativeWin?'Windows build (native)':exe.toLowerCase().endsWith('.appimage')?'AppImage':'packaged desktop app')+': title, bridge, PIN setup/lock, Classroom student blocks, real key input, certificate preview, Exit game and restart persistence');
+  console.log('Pass: '+(l.isWine?'Windows build (Wine)':l.isNativeWin?'Windows build (native)':l.isNativeMac?'macOS app':exe.toLowerCase().endsWith('.appimage')?'AppImage':exe.toLowerCase().includes('flatpak')?'Flatpak':'packaged desktop app')+': title, bridge, PIN setup/lock, Classroom student blocks, real key input, certificate preview, Exit game and restart persistence');
   return 0;
  }catch(e){
   console.error('Desktop app check failed:',e&&e.stack||e);

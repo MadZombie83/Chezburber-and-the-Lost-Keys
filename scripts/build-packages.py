@@ -23,9 +23,9 @@ parser = argparse.ArgumentParser(
 )
 parser.add_argument(
     "--target",
-    choices=["html", "linux", "win", "all"],
+    choices=["html", "linux", "win", "mac", "chromebook", "all"],
     default="all",
-    help="html builds only LostKeys.html; linux builds the AppImage; win builds the Windows setup, MSI and zip; all builds both (default).",
+    help="html builds only LostKeys.html; linux builds AppImage, Flatpak, Debian and Chromebook packages; win builds the Windows setup, MSI and zip; mac builds macOS DMG and zip on macOS; chromebook builds the browser zip; all builds Linux, Chromebook and Windows (default).",
 )
 args = parser.parse_args()
 
@@ -33,17 +33,29 @@ run([sys.executable, str(root / "build.py")], cwd=root)
 if args.target == "html":
     sys.exit(0)
 
-if not (desktop / "node_modules").is_dir():
-    sys.exit("Desktop dependencies are not installed. Run: cd desktop && npm install")
-
-script = {"linux": "dist", "win": "dist:win", "all": "dist:all"}[args.target]
-run(["npm", "run", script], cwd=desktop)
+chromebook_script = str(root / "scripts" / "build-chromebook-package.py")
+if args.target == "chromebook":
+    run([sys.executable, chromebook_script], cwd=root)
+else:
+    if not (desktop / "node_modules").is_dir():
+        sys.exit("Desktop dependencies are not installed. Run: cd desktop && npm install")
+    script = {"linux": "dist:linux", "win": "dist:win", "mac": "dist:mac", "all": "dist:all"}[args.target]
+    run(["npm", "run", script], cwd=desktop)
+    if args.target in ("linux", "all"):
+        run([sys.executable, chromebook_script], cwd=root)
 
 out = root / "release" / version
 out.mkdir(parents=True, exist_ok=True)
 targets = {
-    "linux": [f"*-{version}-linux-*.AppImage"],
+    "linux": [
+        f"*-{version}-linux-*.AppImage",
+        f"*-{version}-linux-*.flatpak",
+        f"*-{version}-linux-*.deb",
+        f"*-{version}-chromebook.zip",
+    ],
     "win": [f"*-{version}-win-*.zip", f"*-{version}-win-*-setup.exe", f"*-{version}-win-*.msi"],
+    "mac": [f"*-{version}-mac-*.dmg", f"*-{version}-mac-*.zip"],
+    "chromebook": [f"*-{version}-chromebook.zip"],
 }
 patterns = targets.get(args.target) or targets["linux"] + targets["win"]
 copied = []

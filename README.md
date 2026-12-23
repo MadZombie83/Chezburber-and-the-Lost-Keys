@@ -15,9 +15,15 @@ The latest published packages are on the [12.5.0 GitHub release](https://github.
 - **Windows MSI:** `Chezburber-and-the-Lost-Keys-12.5.0-win-x64.msi`
 - **Windows setup program:** `Chezburber-and-the-Lost-Keys-12.5.0-win-x64-setup.exe`
 - **Windows zip:** `Chezburber-and-the-Lost-Keys-12.5.0-win-x64.zip`
-- **Checksums:** `SHA256SUMS.txt`
+- **Linux AppImage:** `Chezburber-and-the-Lost-Keys-12.5.0-linux-x86_64.AppImage`
+- **Linux Flatpak bundle:** `Chezburber-and-the-Lost-Keys-12.5.0-linux-x86_64.flatpak`
+- **Linux Debian package:** `Chezburber-and-the-Lost-Keys-12.5.0-linux-amd64.deb` (Debian, Ubuntu and the ChromeOS Linux container)
+- **Chromebook package:** `Chezburber-and-the-Lost-Keys-12.5.0-chromebook.zip` (standalone game for Chrome, plus Chromebook notes)
+- **macOS universal DMG:** `Chezburber-and-the-Lost-Keys-12.5.0-mac-universal.dmg`
+- **macOS universal zip:** `Chezburber-and-the-Lost-Keys-12.5.0-mac-universal.zip`
+- **Checksums:** `SHA256SUMS.txt` covers all the files above.
 
-The MSI uses Windows Installer rollback on a failed install. The setup backs up the current installation before an upgrade and restores the old files, shortcuts and uninstall entry if the new version fails. Both keep player saves on uninstall. The MSI, setup and zip are checked on real Windows runners. Linux AppImage and unpacked packages for 12.4.0 remain on the [12.4.0 release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.4.0).
+The MSI uses Windows Installer rollback on a failed install. The setup backs up the current installation before an upgrade and restores the old files, shortcuts and uninstall entry if the new version fails. If a restore step also fails, setup keeps the restored files or the backup for recovery, exits with code 2 and does not report that the previous version was restored. Both installers keep player saves on uninstall. The Windows packages are checked on real Windows runners. The Linux AppImage, Flatpak bundle and Debian package are checked on an Ubuntu runner. The macOS universal DMG and zip are checked on a macOS runner. Linux AppImage and unpacked packages for 12.4.0 remain on the [12.4.0 release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.4.0).
 
 ## Play
 
@@ -35,7 +41,7 @@ Lost Keys-original code and materials are **source-available proprietary softwar
 
 ## Current version
 
-Current source: **12.5.0**. Build the current standalone HTML with `python3 build.py` and rebuild the desktop packages in `desktop/dist` with `npm run dist` and `npm run dist:win` in `desktop`. The latest published release is [12.5.0](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.5.0). The public 12.4.0 Windows zip and the 12.5.0 Windows MSI, setup and zip passed the native packaged-app checks on real Windows runners (Windows Server 2022 and 2025). The checks cover MSI install rollback and restore of a failed setup upgrade. A home Windows 10 or 11 PC was not tested. This repository contains the local Classroom boundary only; it does not include a hosted classroom edition with teacher accounts or a class server. See [CHANGELOG.md](CHANGELOG.md) and [LostKeys-Help-12.5.0.md](LostKeys-Help-12.5.0.md).
+Current source: **12.5.0**. Build the current standalone HTML with `python3 build.py` and rebuild desktop packages in `desktop/dist` with `npm run dist`, `npm run dist:linux`, `npm run dist:win` or, on macOS, `npm run dist:mac` in `desktop`. The latest published release is [12.5.0](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.5.0). The public 12.4.0 Windows zip and the 12.5.0 Windows MSI, setup and zip passed the native packaged-app checks on real Windows runners (Windows Server 2022 and 2025). The Windows checks cover MSI install rollback, restore of a failed setup upgrade and a forced restore failure that exits with code 2, shows no success message and keeps recovery files. The Linux AppImage, Flatpak bundle and Debian package passed the packaged-app check on an Ubuntu runner. The macOS universal DMG and zip passed the packaged-app check on a macOS runner. A home Windows 10 or 11 PC, a physical Chromebook and a physical Mac were not tested. This repository contains the local Classroom boundary only; it does not include a hosted classroom edition with teacher accounts or a class server. See [CHANGELOG.md](CHANGELOG.md) and [LostKeys-Help-12.5.0.md](LostKeys-Help-12.5.0.md).
 
 ## Questions and bug reports
 
@@ -59,23 +65,30 @@ cd desktop
 npm run dist
 ```
 
-This writes `desktop/dist/linux-unpacked/chezburber` and a single-file AppImage in `desktop/dist/`. To add the game to your app menu with its real icon, run `bash desktop/install-launcher.sh`. Use `bash desktop/install-launcher.sh --uninstall` to remove it. The desktop window starts full screen. `F11` toggles full screen and `Ctrl+Q` quits. All other keys, including `Esc`, go to the game. In the certificate preview, **Print…** opens the system print dialog, **Save as PDF…** saves a one-page PDF (the game suggests a name in your documents folder), and **Close** or `Esc` returns to the report. One dialog is open at a time. See `desktop/README.md` for details.
+This writes `desktop/dist/linux-unpacked/chezburber` and `desktop/dist/Chezburber-and-the-Lost-Keys-12.5.0-linux-x86_64.AppImage`. To add the game to your app menu with its real icon, run `bash desktop/install-launcher.sh`. Use `bash desktop/install-launcher.sh --uninstall` to remove it. The desktop window starts full screen. `F11` toggles full screen and `Ctrl+Q` quits. All other keys, including `Esc`, go to the game. In the certificate preview, **Print…** opens the system print dialog, **Save as PDF…** saves a one-page PDF (the game suggests a name in your documents folder), and **Close** or `Esc` returns to the report. One dialog is open at a time. See `desktop/README.md` for details.
 
-To build the Windows setup and zip instead (or as well):
+To build the other desktop packages:
 
 ```sh
 cd desktop
-npm run dist:win     # Windows setup .exe and portable .zip
-npm run dist:all     # Linux AppImage, unpacked folder, Windows setup and Windows zip
+npm run dist:linux   # Linux AppImage, Flatpak bundle, Debian package and unpacked folder
+npm run dist:flatpak # Linux Flatpak bundle only (needs flatpak-builder and runtime 25.08)
+npm run dist:deb     # Linux Debian package only
+npm run dist:win     # Windows setup .exe, MSI and portable .zip
+npm run dist:mac     # macOS universal DMG and zip (run on macOS)
+npm run dist:all     # Linux AppImage, unpacked folder, Windows MSI, setup and zip
 ```
+
+From the game root, `python3 scripts/build-chromebook-package.py` writes `desktop/dist/Chezburber-and-the-Lost-Keys-12.5.0-chromebook.zip` with the standalone game and Chromebook notes. `bash Build-Packages.sh --target linux` builds the Linux packages and Chromebook zip, and `--target mac` builds the macOS packages.
 
 ## Platforms
 
 The game needs a physical keyboard. The standalone `LostKeys.html` works offline from a local file in Chrome or Chromium on Linux, Windows and Chromebooks. It makes no network requests.
 
-- **Linux:** `desktop/dist/linux-unpacked/chezburber` and the AppImage. Both pass the packaged app check under Xvfb (title, PIN, Classroom boundary, keyboard input, certificate preview, exit and restart persistence).
-- **Windows:** The public 12.4.0 zip and the 12.5.0 MSI, setup (`Chezburber-and-the-Lost-Keys-12.5.0-win-x64-setup.exe`) and zip pass `desktop/app-check.cjs` on real GitHub Windows runners (Windows Server 2022 and 2025). Checks cover silent MSI install, uninstall with saves kept, failed-install rollback and cleanup; silent setup install, failed-upgrade rollback of old files, shortcuts and uninstall entry, successful reinstall, uninstall with saves kept, and shortcut removal. The Windows Server 2022 job uploads the tested MSI, setup, zip and checksums. A physical Windows 10 or 11 home PC was not available. The packages are not code-signed, so Windows can show a SmartScreen or unknown-publisher warning. See [desktop/README.md](desktop/README.md) to sign with your own certificate and to verify the SHA-256 checksum.
-- **Chromebooks:** open `LostKeys.html` in Chrome from local storage. Chrome's file:// saving and keyboard input were tested; a physical Chromebook was not available.
+- **Linux:** `desktop/dist/linux-unpacked/chezburber`, the AppImage, the Flatpak bundle and the Debian package. The AppImage, Flatpak bundle and extracted Debian package pass the packaged app check under Xvfb on an Ubuntu runner (title, PIN, Classroom boundary, keyboard input, certificate preview, exit and restart persistence). Install the Flatpak with `flatpak install --user ./Chezburber-and-the-Lost-Keys-12.5.0-linux-x86_64.flatpak` and run `flatpak run com.chezburber.lostkeys`; install the Debian package with `sudo apt install ./Chezburber-and-the-Lost-Keys-12.5.0-linux-amd64.deb`. The Flatpak bundle is not signed with a repository key.
+- **Windows:** The public 12.4.0 zip and the 12.5.0 MSI, setup (`Chezburber-and-the-Lost-Keys-12.5.0-win-x64-setup.exe`) and zip pass `desktop/app-check.cjs` on real GitHub Windows runners (Windows Server 2022 and 2025). Checks cover silent MSI install, uninstall with saves kept, failed-install rollback and cleanup; silent setup install, failed-upgrade rollback of old files, shortcuts and uninstall entry, a forced restore failure that exits with code 2, shows no success message and keeps recovery files, successful reinstall, uninstall with saves kept, and shortcut removal. A physical Windows 10 or 11 home PC was not available. The packages are not code-signed, so Windows can show a SmartScreen or unknown-publisher warning. See [desktop/README.md](desktop/README.md) to sign with your own certificate and to verify the SHA-256 checksum.
+- **macOS:** `Chezburber-and-the-Lost-Keys-12.5.0-mac-universal.dmg` and `.zip` support Intel and Apple silicon. Both pass `desktop/app-check.cjs` on a macOS runner. The app is ad-hoc signed only, not Developer ID signed or notarized, so macOS Gatekeeper can warn; right-click the app and choose Open, or allow it in System Settings > Privacy & Security. No Apple certificate is included. A physical Mac with a home user account was not tested.
+- **Chromebooks:** `Chezburber-and-the-Lost-Keys-12.5.0-chromebook.zip` contains `LostKeys.html` for Chrome and notes for the ChromeOS Linux container. Chromebooks can also install the Debian package in the Linux development container. Chrome's file:// saving and keyboard input were tested on Linux; a physical Chromebook was not available.
 
 ## Development
 Edit index.html, art.js, hands.js, crew.js, game.js and the other source files. Run `python3 build.py` to regenerate the standalone edition and `desktop/app/LostKeys.html`.
@@ -97,7 +110,7 @@ Real-browser and packaged-app checks (need Node 22+ and Chrome/Chromium; set `CH
 node layout-check.cjs                  # 320 layout cases for daily reward messages
 node browser-check.cjs                 # Chrome: PIN/Classroom flows, real keyboard practice, 7 window sizes, offline and stress
 SHOTS=screenshots node browser-check.cjs   # also saves key PIN/Classroom screenshots
-node desktop/app-check.cjs             # packaged desktop app: Linux under xvfb-run, Windows natively; pass an AppImage path to test it too
+node desktop/app-check.cjs             # packaged desktop app: Linux under xvfb-run, Windows and macOS natively; pass an AppImage path to test it too
 ```
 
 `test.py` is the older optional Playwright check for environments where Playwright is installed. Browser checks above use the system Chrome directly and need no Python packages.

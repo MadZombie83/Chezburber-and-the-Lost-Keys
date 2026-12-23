@@ -37,15 +37,22 @@ if [ $# -gt 0 ]; then
   exit 2
 fi
 
-# Prefer the unpacked build. Use the AppImage if the unpacked build is missing.
+# Prefer the unpacked build. Use the newest AppImage if the unpacked build is missing.
 if [ -x "$here/dist/linux-unpacked/chezburber" ]; then
   target="$here/dist/linux-unpacked/chezburber"
-elif [ -x "$here/dist/Chezburber and the Lost Keys-12.0.0.AppImage" ]; then
-  target="$here/dist/Chezburber and the Lost Keys-12.0.0.AppImage"
 else
-  echo "No built game found in $here/dist." >&2
-  echo "Build it first:  cd desktop && npm install && npm run dist" >&2
-  exit 1
+  target=""
+  for candidate in "$here"/dist/*.AppImage; do
+    if [ -x "$candidate" ]; then
+      target="$candidate"
+      break
+    fi
+  done
+  if [ -z "$target" ]; then
+    echo "No built game found in $here/dist." >&2
+    echo "Build it first:  cd desktop && npm install && npm run dist" >&2
+    exit 1
+  fi
 fi
 
 src_icon="$here/assets/icon.png"

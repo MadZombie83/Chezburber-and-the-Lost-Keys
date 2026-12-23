@@ -5,6 +5,10 @@ const path = require('node:path');
 
 app.setName('Chezburber');
 app.setAppUserModelId('com.chezburber.lostkeys');
+if (process.env.CHEZBURBER_USER_DATA) {
+  app.setPath('userData', process.env.CHEZBURBER_USER_DATA);
+  app.setPath('sessionData', process.env.CHEZBURBER_USER_DATA);
+}
 
 const boundsFile = () => path.join(app.getPath('userData'), 'window.json');
 

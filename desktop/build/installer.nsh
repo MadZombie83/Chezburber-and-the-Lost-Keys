@@ -252,9 +252,15 @@ Function lkRestorePrevious
     StrCpy $4 "registry-files-missing"
     Goto lkRestoreFailed
   ${EndIf}
+!ifdef LK_TEST_FAIL_RESTORE
+  ; Test-only hook: force the install registry restore step to fail.
+  DetailPrint "Forced restore failure for the rollback test."
+  StrCpy $0 "1"
+!else
   nsExec::ExecToStack '"$SYSDIR\reg.exe" import "$3\lk-install.reg" /reg:64'
   Pop $0
   Pop $1
+!endif
   ${If} $0 != 0
     DetailPrint "Install registry restore failed (reg exit $0)."
     StrCpy $4 "install-registry"
@@ -363,10 +369,22 @@ Function .onInstFailed
     Call lkRestorePrevious
   ${EndIf}
   ${If} $lkRollbackState == "restored"
+    !ifdef LK_TEST_FAIL_RESTORE
+      ClearErrors
+      FileOpen $0 "$TEMP\lk-test-restore-message.txt" w
+      FileWrite $0 "restored: Setup could not finish installing the new version. The previous version was restored.$\r$\n"
+      FileClose $0
+    !endif
     ${IfNot} ${Silent}
       MessageBox MB_OK|MB_ICONEXCLAMATION "Setup could not finish installing the new version. The previous version was restored." /SD IDOK
     ${EndIf}
   ${ElseIf} $lkRollbackState == "restore-failed"
+    !ifdef LK_TEST_FAIL_RESTORE
+      ClearErrors
+      FileOpen $0 "$TEMP\lk-test-restore-message.txt" w
+      FileWrite $0 "restore-failed: Setup could not finish installing the new version and could not complete the previous-version restore. Reinstall the game to repair it. Saved files: $lkRollbackRecoveryDir$\r$\n"
+      FileClose $0
+    !endif
     ${IfNot} ${Silent}
       ${If} $lkRollbackRecoveryDir == ""
         MessageBox MB_OK|MB_ICONSTOP "Setup could not finish installing the new version and could not complete the previous-version restore. Reinstall the game to repair it." /SD IDOK

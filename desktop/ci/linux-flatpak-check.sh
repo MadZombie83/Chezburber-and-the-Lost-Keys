@@ -1,0 +1,9 @@
+set -euo pipefail
+flatpak --user install -y --noninteractive --bundle desktop/dist/*-linux-x86_64.flatpak
+rm -rf "$HOME/.var/app/com.chezburber.lostkeys"
+cat > "$RUNNER_TEMP/chezburber-flatpak" <<'EOF'
+#!/bin/sh
+exec flatpak run com.chezburber.lostkeys "$@"
+EOF
+chmod +x "$RUNNER_TEMP/chezburber-flatpak"
+node desktop/app-check.cjs "$RUNNER_TEMP/chezburber-flatpak"
