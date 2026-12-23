@@ -74,7 +74,7 @@ From the game root, `node desktop/app-check.cjs [path-to-executable]` starts the
 - On Windows it runs the `.exe` directly, captures errors, and passes `--user-data-dir` with a throwaway profile folder. It does not touch your real saves. Node 22+ is needed.
 - A Windows `.exe` run on Linux is treated as a Wine check.
 
-The GitHub Actions workflow `.github/workflows/windows.yml` runs on `windows-2022` and `windows-2025`. It downloads and verifies the public 12.4.0 zip, runs the full app check, builds the current MSI, setup and zip from source, runs the app check on each package, then installs and uninstalls the MSI silently, checks shortcuts, save retention, failed-install rollback and cleanup, and runs the full app check. It also builds a forced-failure setup, checks that a failed upgrade restores the old files, shortcuts, uninstall entry and install registry key, checks a successful reinstall and uninstall, and checks that a marker in the `%APPDATA%\Chezburber` save folder remains. The Windows Server 2022 job writes `SHA256SUMS.txt` and uploads the tested MSI, setup, zip and checksums as the `windows-tested-12.5.0` artifact. The workflow is started by hand from the Actions tab; set `publish_release` to publish the tested files to GitHub release 12.5.0 from `main`.
+The GitHub Actions workflow `.github/workflows/windows.yml` runs on `windows-2022` and `windows-2025`. It downloads and verifies the public 12.4.0 zip, runs the full app check, builds the current MSI, setup and zip from source, runs the app check on each package, then installs and uninstalls the MSI silently, checks shortcuts, save retention, failed-install rollback and cleanup, and runs the full app check. Each MSI command has a 180-second timeout, with heartbeat progress lines and log tails on failure. It also builds a forced-failure setup, checks that a failed upgrade restores the old files, shortcuts, uninstall entry and install registry key, checks a successful reinstall and uninstall, and checks that a marker in the `%APPDATA%\Chezburber` save folder remains. If a setup restore step fails, setup keeps the saved backup, exits with an error and reports the failure. The Windows Server 2022 job writes `SHA256SUMS.txt` and uploads the tested MSI, setup, zip and checksums as the `windows-tested-12.5.0` artifact. The workflow is started by hand from the Actions tab; set `publish_release` to publish the tested files to GitHub release 12.5.0 from `main`.
 
 The automated checks use the silent install path. They do not click through the interactive setup pages. If the run fails at an uninstall check, read the job log in the Actions tab.
 
@@ -86,7 +86,7 @@ From the `desktop` folder, after `npm run dist`, install an app-menu entry with 
 bash install-launcher.sh
 ```
 
-This writes `~/.local/share/applications/chezburber.desktop` and copies the icon to `~/.local/share/icons/hicolor/512x512/apps/chezburber.png`. The entry starts the unpacked build (`dist/linux-unpacked/chezburber`), or the AppImage if the unpacked build is missing. No terminal opens. The launcher is for Linux only.
+This writes `~/.local/share/applications/chezburber.desktop` and copies the icon to `~/.local/share/icons/hicolor/512x512/apps/chezburber.png`. The entry starts the unpacked build (`dist/linux-unpacked/chezburber`) or the AppImage if the unpacked build is missing. No terminal opens. The launcher is for Linux only.
 
 Remove the entry again with:
 
