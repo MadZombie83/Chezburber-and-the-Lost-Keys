@@ -1,34 +1,43 @@
-// Packaged desktop app check through the Chromium debug port. Linux build only; set CHROME-free.
+// Packaged desktop app check through the Chromium debug port.
 // Usage: node desktop/app-check.cjs [path-to-executable]
-// Uses xvfb-run when DISPLAY is not set and a throwaway XDG_CONFIG_HOME (never the real save folder).
+// Linux: uses xvfb-run when DISPLAY is not set and a throwaway XDG_CONFIG_HOME.
+// Windows: runs the .exe directly with throwaway APPDATA and LOCALAPPDATA (never the real save folder).
 const {spawn,spawnSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),net=require('net'),assert=require('assert');
 const {setTimeout:sleep}=require('timers/promises');
 const shots=process.env.SHOTS||'';
 function freePort(){return new Promise((res,rej)=>{const s=net.createServer();s.once('error',rej);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>res(p))})})}
 function launch(exe,port,config){
- const isWin=exe.toLowerCase().endsWith('.exe'),direct=!!process.env.DISPLAY;
- const env={...process.env,XDG_CONFIG_HOME:config,XDG_SESSION_TYPE:'x11',WAYLAND_DISPLAY:'',APPIMAGE_EXTRACT_AND_RUN:'1'};
- let cmd,argv;
- if(isWin){
+ const nativeWin=process.platform==='win32',wineWin=!nativeWin&&exe.toLowerCase().endsWith('.exe'),direct=nativeWin||!!process.env.DISPLAY;
+ const env={...process.env};
+ if(nativeWin){
+  // Native Windows: isolate Electron's profile and caches inside the throwaway config folder.
+  env.APPDATA=path.join(config,'appdata');env.LOCALAPPDATA=path.join(config,'localappdata');
+  fs.mkdirSync(env.APPDATA,{recursive:true});fs.mkdirSync(env.LOCALAPPDATA,{recursive:true});
+ }else{
+  Object.assign(env,{XDG_CONFIG_HOME:config,XDG_SESSION_TYPE:'x11',WAYLAND_DISPLAY:'',APPIMAGE_EXTRACT_AND_RUN:'1'});
+ }
+ let cmd,argv,logPath=null,fd;
+ if(wineWin){
   // Windows build under Wine: isolated Wine prefix inside the throwaway config folder.
   env.WINEPREFIX=path.join(config,'wineprefix');env.WINEDEBUG='-all';
   const wine=process.env.WINE||'wine64',args=['--no-sandbox','--disable-gpu','--disable-software-rasterizer','--remote-debugging-port='+port];
   cmd=direct?wine:'xvfb-run';argv=direct?[exe,...args]:['-a','-s','-screen 0 1366x768x24',wine,exe,...args];
+  logPath=path.join(config,'wine-log-'+port+'.txt');fd=fs.openSync(logPath,'a');
+ }else if(nativeWin){
+  cmd=exe;argv=['--disable-gpu','--remote-debugging-port='+port,'--user-data-dir='+path.join(config,'profile')];
  }else{
   const args=['--ozone-platform=x11','--remote-debugging-port='+port];
   cmd=direct?exe:'xvfb-run';argv=direct?args:['-a','-s','-screen 0 1366x768x24',exe,...args];
  }
- let logPath=null,fd;
- if(isWin){logPath=path.join(config,'wine-log-'+port+'.txt');fd=fs.openSync(logPath,'a')}
- const child=spawn(cmd,argv,{env,stdio:isWin?['ignore',fd,fd]:['ignore','ignore','pipe']});
+ const child=spawn(cmd,argv,{env,stdio:wineWin?['ignore',fd,fd]:['ignore','ignore','pipe']});
  if(fd!==undefined)fs.closeSync(fd);
- let err='';if(!isWin)child.stderr.on('data',d=>{err+=d;if(err.length>4000)err=err.slice(-4000)});
- const getErr=()=>{if(isWin){try{return fs.readFileSync(logPath,'utf8').slice(-4000)}catch{return ''}}return err};
- return {child,getErr,isWin,prefix:env.WINEPREFIX};
+ let err='';if(!wineWin)child.stderr.on('data',d=>{err+=d;if(err.length>4000)err=err.slice(-4000)});
+ const getErr=()=>{if(wineWin){try{return fs.readFileSync(logPath,'utf8').slice(-4000)}catch{return ''}}return err};
+ return {child,getErr,isWine:wineWin,isNativeWin:nativeWin,prefix:env.WINEPREFIX};
 }
 async function connect(port,child,getErr){
  let page;
- for(let i=0;i<120&&!page;i++){
+ for(let i=0;i<240&&!page;i++){
   await sleep(150);
   if(child.exitCode!==null)throw Error('App exited early with code '+child.exitCode+': '+getErr().slice(-1000));
   try{page=(await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t=>t.type==='page'&&t.url.startsWith('file:'))}catch{}
@@ -62,8 +71,16 @@ async function closeApp(entry){
  try{await entry.run('window.chezburberDesktop&&window.chezburberDesktop.quit()');}catch{}
  await sleep(200);
 }
+async function stopChild(l){
+ if(!l||!l.child||l.child.exitCode!==null)return;
+ try{l.child.kill()}catch{}
+ if(l.isNativeWin)return;
+ await sleep(200);
+ if(l.child.exitCode===null){try{l.child.kill('SIGKILL')}catch{}}
+}
 async function main(){
- const exe=process.argv[2]?path.resolve(process.argv[2]):path.join(__dirname,'dist','linux-unpacked','chezburber');
+ const defaultExe=process.platform==='win32'?path.join(__dirname,'dist','win-unpacked','Chezburber and the Lost Keys.exe'):path.join(__dirname,'dist','linux-unpacked','chezburber');
+ const exe=process.argv[2]?path.resolve(process.argv[2]):defaultExe;
  assert(fs.existsSync(exe),'packaged executable not found: '+exe);
  const config=fs.mkdtempSync(path.join(os.tmpdir(),'lk-desktop-check-'));
  const port=await freePort();let l=launch(exe,port,config),entry;
@@ -145,15 +162,20 @@ async function main(){
   await entry.run('$("panel").close()');
   assert.equal(entry.errors.length,0,'page errors after restart: '+entry.errors.join(' | '));
   await closeApp(entry);
-  await sleep(300);if(l.child.exitCode===null)l.child.kill('SIGKILL');
-  console.log('Pass: '+(l.isWin?'Windows build (Wine)':exe.toLowerCase().endsWith('.appimage')?'AppImage':'packaged desktop app')+': title, bridge, PIN setup/lock, Classroom student blocks, real key input, certificate preview, Exit game and restart persistence');
+  await sleep(300);await stopChild(l);
+  console.log('Pass: '+(l.isWine?'Windows build (Wine)':l.isNativeWin?'Windows build (native)':exe.toLowerCase().endsWith('.appimage')?'AppImage':'packaged desktop app')+': title, bridge, PIN setup/lock, Classroom student blocks, real key input, certificate preview, Exit game and restart persistence');
   return 0;
  }catch(e){
   console.error('Desktop app check failed:',e&&e.stack||e);
   if(entry)console.error('Page errors:',entry.errors.slice(0,8));else if(l)console.error('stderr tail:',l.getErr().slice(-1200));
   await closeApp(entry||{}).catch(()=>{});
-  try{l.child.kill('SIGKILL')}catch{}
+  await stopChild(l);
   return 1;
- }finally{try{entry&&entry.ws.close()}catch{};try{l&&l.child.kill('SIGKILL')}catch{};if(l&&l.isWin){try{spawnSync('wineserver',['-k'],{env:{...process.env,WINEPREFIX:l.prefix},stdio:'ignore',timeout:5000})}catch{};await sleep(1800);try{spawnSync('pkill',['-x','winedbg'],{stdio:'ignore',timeout:3000})}catch{}}await sleep(100);try{fs.rmSync(config,{recursive:true,force:true,maxRetries:10,retryDelay:300})}catch{}}
+ }finally{
+  try{entry&&entry.ws.close()}catch{}
+  if(l&&l.isNativeWin){if(l.child.exitCode===null){try{spawnSync('taskkill',['/PID',String(l.child.pid),'/T','/F'],{stdio:'ignore',timeout:5000})}catch{}}}else{await stopChild(l)}
+  if(l&&l.isWine){try{spawnSync('wineserver',['-k'],{env:{...process.env,WINEPREFIX:l.prefix},stdio:'ignore',timeout:5000})}catch{};await sleep(1800);try{spawnSync('pkill',['-x','winedbg'],{stdio:'ignore',timeout:3000})}catch{}}
+  await sleep(100);try{fs.rmSync(config,{recursive:true,force:true,maxRetries:10,retryDelay:300})}catch{}
+ }
 }
 main().then(c=>process.exit(c));
