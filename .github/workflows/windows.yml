@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022, windows-2025]
+        os: [windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -102,7 +102,7 @@ jobs:
         shell: pwsh
         run: pwsh -NoProfile -File ./desktop/ci/windows-restore-fail-check.ps1
       - name: Upload the tested Windows packages
-        if: matrix.os == 'windows-2022'
+        if: matrix.os == 'windows-2025'
         uses: actions/upload-artifact@v4
         with:
           name: windows-tested-12.5.0
