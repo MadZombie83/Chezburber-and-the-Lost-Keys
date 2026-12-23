@@ -1,0 +1,43 @@
+name: Publish tested release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Workflow run that holds the tested artifact'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-tested-12.5.0
+          path: release-files
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+      - name: Verify files and publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ls -l release-files
+          (cd release-files && sha256sum -c SHA256SUMS.txt)
+          if gh release view 12.5.0 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload 12.5.0 release-files/* --repo "${GITHUB_REPOSITORY}" --clobber
+          else
+            gh release create 12.5.0 release-files/* \
+              --repo "${GITHUB_REPOSITORY}" \
+              --target "${GITHUB_SHA}" \
+              --title "Chezburber and the Lost Keys 12.5.0" \
+              --latest \
+              --notes-file .github/release-notes-12.5.0.md
+          fi
