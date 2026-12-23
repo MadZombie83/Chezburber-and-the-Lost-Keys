@@ -1,0 +1,345 @@
+name: Windows package checks
+
+on:
+  push:
+    branches:
+      - windows-rollback-check
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publish the tested Windows packages to GitHub release 12.5.0 (run from main)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  public-12-4-0:
+    name: Public 12.4.0 ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Download and verify the public 12.4.0 zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Join-Path $env:RUNNER_TEMP 'Chezburber-and-the-Lost-Keys-12.4.0-win-x64.zip'
+          $url = 'https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/download/12.4.0/Chezburber-and-the-Lost-Keys-12.4.0-win-x64.zip'
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+          if ($hash -ne '4abaca864e949b2f6f561d86659e48905f216ffbd0b93c31734326a5158c140f') {
+            throw "12.4.0 zip hash mismatch: $hash"
+          }
+          $dest = Join-Path $env:RUNNER_TEMP 'lk-12.4.0'
+          Expand-Archive -LiteralPath $zip -DestinationPath $dest -Force
+          $exe = Get-ChildItem $dest -Recurse -Filter 'Chezburber and the Lost Keys.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'The 12.4.0 packaged game exe was not found in the zip.' }
+          node desktop/app-check.cjs $exe.FullName
+
+  new-package:
+    name: New setup, MSI and zip ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the game
+        run: python build.py
+      - name: Install desktop build tools
+        working-directory: desktop
+        run: npm ci
+      - name: Build Windows setup, MSI and portable zip
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npm run dist:win
+      - name: List Windows packages
+        working-directory: desktop
+        shell: pwsh
+        run: Get-ChildItem dist -File | Where-Object { $_.Name -match 'win-x64' } | Select-Object Name, Length
+      - name: Write SHA-256 checksums
+        if: matrix.os == 'windows-2022'
+        working-directory: desktop/dist
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(Get-Item '*-win-x64-setup.exe', '*-win-x64.msi', '*-win-x64.zip')
+          $lines = foreach ($file in $files) {
+            '{0}  {1}' -f (Get-FileHash -Algorithm SHA256 -LiteralPath $file.FullName).Hash.ToLowerInvariant(), $file.Name
+          }
+          $lines | Set-Content -LiteralPath 'SHA256SUMS.txt' -Encoding ascii
+          Get-Content -LiteralPath 'SHA256SUMS.txt'
+      - name: Check the portable zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Get-ChildItem desktop/dist -Filter '*-win-x64.zip' | Select-Object -First 1
+          if (-not $zip) { throw 'The Windows zip was not built.' }
+          $dest = Join-Path $env:RUNNER_TEMP 'lk-portable'
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath $dest -Force
+          $exe = Get-ChildItem $dest -Recurse -Filter 'Chezburber and the Lost Keys.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'The packaged game exe was not found in the zip.' }
+          node desktop/app-check.cjs $exe.FullName
+      - name: Install, check rollback and uninstall the MSI
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $msi = Get-ChildItem desktop/dist -Filter '*-win-x64.msi' | Select-Object -First 1
+          if (-not $msi) { throw 'The Windows MSI was not built.' }
+          $msiCopy = Join-Path $env:RUNNER_TEMP 'lk-12.5.0-win-x64.msi'
+          Copy-Item -LiteralPath $msi.FullName -Destination $msiCopy -Force
+          $logDir = Join-Path $env:RUNNER_TEMP 'lk-msi-logs'
+          New-Item -ItemType Directory -Force -Path $logDir | Out-Null
+          $msiInstall = Join-Path $env:RUNNER_TEMP 'lk-msi-installed'
+          if (Test-Path $msiInstall) { Remove-Item $msiInstall -Recurse -Force }
+          $desktopLink = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Chezburber and the Lost Keys.lnk'
+          $startLink = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Chezburber and the Lost Keys.lnk'
+          $installLog = Join-Path $logDir 'msi-install.log'
+          $p = Start-Process msiexec.exe -ArgumentList @('/i', $msiCopy, '/qn', '/norestart', "INSTALLDIR=$msiInstall", '/l*v', $installLog) -Wait -PassThru
+          if ($p.ExitCode -ne 0) {
+            Get-Content -LiteralPath $installLog -Tail 60
+            throw "The MSI install exited with code $($p.ExitCode)."
+          }
+          $exe = Join-Path $msiInstall 'Chezburber and the Lost Keys.exe'
+          if (-not (Test-Path $exe)) { throw 'The MSI game exe was not found.' }
+          if (-not (Test-Path $desktopLink)) { throw "MSI desktop shortcut missing: $desktopLink" }
+          if (-not (Test-Path $startLink)) { throw "MSI Start menu shortcut missing: $startLink" }
+          node desktop/app-check.cjs $exe
+          $saveDir = Join-Path $env:APPDATA 'Chezburber'
+          $saveMarker = Join-Path $saveDir 'msi-save-check.txt'
+          New-Item -ItemType Directory -Force -Path $saveDir | Out-Null
+          Set-Content -LiteralPath $saveMarker -Value 'keep player saves' -Encoding ascii
+
+          $uninstallLog = Join-Path $logDir 'msi-uninstall.log'
+          $u = Start-Process msiexec.exe -ArgumentList @('/x', $msiCopy, '/qn', '/norestart', '/l*v', $uninstallLog) -Wait -PassThru
+          if ($u.ExitCode -ne 0) {
+            Get-Content -LiteralPath $uninstallLog -Tail 60
+            throw "The MSI uninstall exited with code $($u.ExitCode)."
+          }
+          Start-Sleep -Seconds 2
+          if (Test-Path $msiInstall) { throw 'The MSI install folder still exists after uninstall.' }
+          if (Test-Path $desktopLink) { throw 'The MSI desktop shortcut still exists after uninstall.' }
+          if (Test-Path $startLink) { throw 'The MSI Start menu shortcut still exists after uninstall.' }
+          if (-not (Test-Path $saveMarker)) { throw 'The MSI uninstall removed the player save folder.' }
+
+          # Failed MSI install rollback: a file blocks the locales directory, so
+          # Windows Installer fails during file copy and rolls the install back.
+          $rollbackDir = Join-Path $env:RUNNER_TEMP 'lk-msi-rollback'
+          if (Test-Path $rollbackDir) { Remove-Item $rollbackDir -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path $rollbackDir | Out-Null
+          $blocker = Join-Path $rollbackDir 'locales'
+          Set-Content -LiteralPath $blocker -Value 'blocker' -Encoding ascii
+          $rollbackLog = Join-Path $logDir 'msi-rollback.log'
+          $f = Start-Process msiexec.exe -ArgumentList @('/i', $msiCopy, '/qn', '/norestart', "INSTALLDIR=$rollbackDir", '/l*v', $rollbackLog) -Wait -PassThru
+          if ($f.ExitCode -eq 0) { throw 'The MSI rollback test install unexpectedly succeeded.' }
+          if (-not (Test-Path $blocker)) { throw 'The MSI rollback test blocker file was removed.' }
+          if (Test-Path (Join-Path $rollbackDir 'Chezburber and the Lost Keys.exe')) { throw 'The failed MSI install left the game exe behind.' }
+          if (Test-Path (Join-Path $rollbackDir 'resources')) { throw 'The failed MSI install left the resources folder behind.' }
+          if (Test-Path $desktopLink) { throw 'The failed MSI install left the desktop shortcut behind.' }
+          if (Test-Path $startLink) { throw 'The failed MSI install left the Start menu shortcut behind.' }
+          if (-not (Select-String -LiteralPath $rollbackLog -Pattern 'Rolling back' -Quiet)) {
+            Get-Content -LiteralPath $rollbackLog -Tail 80
+            throw 'The MSI rollback log does not show a rollback.'
+          }
+          $arp = @()
+          foreach ($root in @(
+            'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+            'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+            'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+          )) {
+            $arp += @(Get-ItemProperty -Path $root -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Chezburber and the Lost Keys*' })
+          }
+          if ($arp.Count -ne 0) {
+            throw "The failed MSI install left Add/Remove Programs entries: $($arp.DisplayName -join ', ')"
+          }
+          Write-Host 'Pass: MSI silent install, shortcuts, app check, uninstall, save marker retention, failed-install rollback and cleanup'
+
+      - name: Build the forced-failure setup for the rollback check
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $include = @(
+            '!define LK_TEST_FAIL_INSTALL',
+            '!include "${BUILD_RESOURCES_DIR}/installer.nsh"'
+          )
+          $include | Set-Content -LiteralPath 'build/rollback-test.nsh' -Encoding ascii
+          npx electron-builder --win nsis --config.nsis.include=rollback-test.nsh --config.directories.output=dist-test
+          if ($LASTEXITCODE -ne 0) { throw "The rollback test setup build failed with exit code $LASTEXITCODE." }
+          Remove-Item -LiteralPath 'build/rollback-test.nsh' -Force
+
+      - name: Install, check rollback, reinstall and uninstall the setup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-ChildItem desktop/dist -Filter '*-setup.exe' | Select-Object -First 1
+          if (-not $setup) { throw 'The Windows setup was not built.' }
+          $testSetup = Get-ChildItem desktop/dist-test -Filter '*-setup.exe' | Select-Object -First 1
+          if (-not $testSetup) { throw 'The forced-failure setup was not built.' }
+          $install = Join-Path $env:RUNNER_TEMP 'lk-installed'
+          if (Test-Path $install) { Remove-Item $install -Recurse -Force }
+          $desktopLink = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Chezburber and the Lost Keys.lnk'
+          $startLink = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Chezburber and the Lost Keys.lnk'
+          $backup = "$install.lk-rollback"
+          $failed = "$install.lk-failed"
+
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S', "/D=$install" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "The setup exited with code $($p.ExitCode)." }
+          $exe = Join-Path $install 'Chezburber and the Lost Keys.exe'
+          if (-not (Test-Path $exe)) { throw 'The installed game exe was not found.' }
+          if (-not (Test-Path $desktopLink)) { throw "Desktop shortcut missing: $desktopLink" }
+          if (-not (Test-Path $startLink)) { throw "Start menu shortcut missing: $startLink" }
+          if (Test-Path $backup) { throw 'The setup left a rollback backup after a fresh install.' }
+          node desktop/app-check.cjs $exe
+
+          # A failed upgrade must restore the previous files, shortcuts and uninstall entry.
+          $marker = Join-Path $install 'lk-old-version-marker.txt'
+          Set-Content -LiteralPath $marker -Value 'old version' -Encoding ascii
+          $oldExeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash
+          $r = Start-Process -FilePath $testSetup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($r.ExitCode -eq 0) { throw 'The forced-failure setup unexpectedly succeeded.' }
+          if (-not (Test-Path $exe)) { throw 'The failed upgrade did not restore the old game exe.' }
+          if (-not (Test-Path $marker)) { throw 'The failed upgrade did not restore the old installation files.' }
+          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash -ne $oldExeHash) {
+            throw 'The failed upgrade changed the restored game exe.'
+          }
+          if (-not (Test-Path $desktopLink)) { throw 'The failed upgrade did not restore the desktop shortcut.' }
+          if (-not (Test-Path $startLink)) { throw 'The failed upgrade did not restore the Start menu shortcut.' }
+          if (Test-Path $backup) { throw 'The failed upgrade left the rollback backup folder behind.' }
+          if (Test-Path $failed) { throw 'The failed upgrade left a partial install folder behind.' }
+          $arp = @()
+          foreach ($root in @(
+            'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+            'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+            'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+          )) {
+            $arp += @(Get-ItemProperty -Path $root -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Chezburber and the Lost Keys*' })
+          }
+          $oldEntry = @($arp | Where-Object { $_.DisplayVersion -eq '12.5.0' -and $_.InstallLocation -eq $install })
+          if ($oldEntry.Count -ne 1) {
+            throw "The old uninstall entry was not restored: $($arp | ForEach-Object { $_.DisplayName + ' ' + $_.DisplayVersion + ' ' + $_.InstallLocation })"
+          }
+          node desktop/app-check.cjs $exe
+
+          # A normal reinstall must replace the old files and remove the backup.
+          $p2 = Start-Process -FilePath $setup.FullName -ArgumentList '/S', "/D=$install" -Wait -PassThru
+          if ($p2.ExitCode -ne 0) { throw "The reinstall exited with code $($p2.ExitCode)." }
+          if (Test-Path $marker) { throw 'The successful reinstall did not replace the old files.' }
+          if (Test-Path $backup) { throw 'The reinstall left a rollback backup after success.' }
+          if (-not (Test-Path $exe)) { throw 'The reinstalled game exe was not found.' }
+          if (-not (Test-Path $desktopLink)) { throw 'The reinstall did not restore the desktop shortcut.' }
+          if (-not (Test-Path $startLink)) { throw 'The reinstall did not restore the Start menu shortcut.' }
+          node desktop/app-check.cjs $exe
+
+          $saveDir = Join-Path $env:APPDATA 'Chezburber'
+          $saveMarker = Join-Path $saveDir 'uninstall-save-check.txt'
+          New-Item -ItemType Directory -Force -Path $saveDir | Out-Null
+          Set-Content -LiteralPath $saveMarker -Value 'keep player saves' -Encoding ascii
+          $uninstaller = Get-ChildItem $install -Filter 'Uninstall*.exe' | Select-Object -First 1
+          if (-not $uninstaller) { throw 'The uninstaller was not found.' }
+          $u = Start-Process -FilePath $uninstaller.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($u.ExitCode -ne 0) { throw "The uninstaller exited with code $($u.ExitCode)." }
+          Start-Sleep -Seconds 2
+          if (Test-Path $exe) { throw 'The game exe still exists after uninstall.' }
+          if (-not (Test-Path $saveMarker)) { throw 'Uninstall removed the player save folder.' }
+          if (Test-Path $desktopLink) { throw 'The desktop shortcut still exists after uninstall.' }
+          if (Test-Path $startLink) { throw 'The Start menu shortcut still exists after uninstall.' }
+          Write-Host 'Pass: silent install, failed-upgrade rollback, reinstall, shortcuts, app check, uninstall, shortcut removal and save marker retention'
+
+      - name: Upload the tested Windows packages
+        if: matrix.os == 'windows-2022'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-tested-12.5.0
+          path: |
+            desktop/dist/*-win-x64-setup.exe
+            desktop/dist/*-win-x64.msi
+            desktop/dist/*-win-x64.zip
+            desktop/dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub release 12.5.0
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+    needs: new-package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-tested-12.5.0
+          path: release-files
+      - name: Verify files and publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "Release publishing must run from main." >&2
+            exit 1
+          fi
+          ls -l release-files
+          (cd release-files && sha256sum -c SHA256SUMS.txt)
+          if gh release view 12.5.0 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload 12.5.0 release-files/* --repo "${GITHUB_REPOSITORY}" --clobber
+          else
+            gh release create 12.5.0 release-files/* \
+              --repo "${GITHUB_REPOSITORY}" \
+              --target "${GITHUB_SHA}" \
+              --title "Chezburber and the Lost Keys 12.5.0" \
+              --latest \
+              --notes-file .github/release-notes-12.5.0.md
+          fi
+
+  sync-main:
+    name: Sync tested files to main
+    if: contains(github.event.head_commit.message, '[sync-main]')
+    needs: [public-12-4-0, new-package]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: windows-rollback-check
+          fetch-depth: 0
+      - name: Commit tested files to main
+        run: |
+          set -euo pipefail
+          git fetch origin main windows-rollback-check
+          git checkout -B main-sync origin/main
+          git checkout origin/windows-rollback-check -- build.py desktop/package.json desktop/app-check.cjs desktop/build/installer.nsh scripts/build-packages.py .github/release-notes-12.5.0.md
+          python3 - <<'PY'
+          from pathlib import Path
+          lock = Path('desktop/package-lock.json')
+          text = lock.read_text(encoding='utf-8')
+          assert text.count('"version": "12.4.0"') >= 2
+          lock.write_text(text.replace('"version": "12.4.0"', '"version": "12.5.0"', 2), encoding='utf-8')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add build.py desktop/package.json desktop/package-lock.json desktop/app-check.cjs desktop/build/installer.nsh scripts/build-packages.py .github/release-notes-12.5.0.md
+          git commit -m "Add Windows MSI and setup rollback" -m "Add an MSI package with Windows Installer rollback, add previous-version backup and restore to the NSIS setup, and test install, failed-install rollback, reinstall and uninstall on Windows Server 2022 and 2025." -m "🤖 Generated with Freebuff"
+          git push origin HEAD:main
