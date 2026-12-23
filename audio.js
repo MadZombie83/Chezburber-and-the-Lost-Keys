@@ -29,7 +29,7 @@ const music=(()=>{
    source.connect(bus);started=ac.currentTime;source.start(0,offset);
   }catch{stop();unlocked=false}
  }
- const want=()=>typeof titleOpen!=='undefined'&&titleOpen?9:(mode==='end'||mode==='built')?-1:mode==='race'?1:training?0:level+1;
+ const want=()=>typeof titleOpen!=='undefined'&&titleOpen?9:(typeof mode==='undefined'||mode==='end'||mode==='built')?-1:mode==='race'?1:training?0:level+1;
  function sync(){
   if(document.hidden||$('panel').open){stop();return}
   play(want())
@@ -55,6 +55,7 @@ const music=(()=>{
  }
  function end(win){stop();track=-1;play(win?7:8)}
  function refresh(){
+  if(typeof mode==='undefined'){stop();return}
   if(document.hidden||($('panel').open&&track<7))stop();
   else if(!$('panel').open&&mode!=='end'&&mode!=='built'&&(track!==want()||!source&&volume&&unlocked))sync()
  }

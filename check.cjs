@@ -3,6 +3,14 @@ const noop=()=>{},els={};
 function element(){return {style:{setProperty:noop},children:[],value:'6',getBoundingClientRect:()=>({width:390,height:220,left:0,top:0}),getContext(){return new Proxy({canvas:this,createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop})},{get:(a,k)=>a[k]||noop})},getAttribute(k){return this[k]},setAttribute(k,v){this[k]=v},prepend:noop,append(...items){this.children.push(...items);this.firstChild=this.children[0]},replaceChildren(...items){this.children=[...items];this.firstChild=this.children[0]??null},querySelector:noop,showModal(){this.open=true},close(){this.open=false}}}
 const document={getElementById:id=>els[id]??=element(),addEventListener:noop,createElement:element};
 const html=readFileSync('LostKeys.html','utf8');
+// Audio wake events before game.js has run must not touch game state variables.
+{
+ const handlers={},musicEl={textContent:'',setAttribute(){},onclick:null},panelEl={open:false};
+ const ctx={document:{hidden:false,getElementById:id=>id==='music'?musicEl:panelEl,addEventListener:(ev,fn)=>{handlers[ev]=fn}},localStorage:{getItem:()=>null,setItem(){}},players:{key:k=>k},Jukebox:{songs:[]},$:id=>id==='music'?musicEl:panelEl,console};
+ vm.runInNewContext(readFileSync('audio.js','utf8')+'\nthis.__music=music;',ctx);
+ handlers.pointerdown();handlers.keydown();
+ assert.doesNotThrow(()=>ctx.__music.refresh(),'audio refresh before game state is safe');
+}
 assert(!html.includes('\u2423'));
 for(const id of ['prompt','passage'])assert(html.indexOf('id="'+id+'"')>html.indexOf('<main')&&html.indexOf('id="'+id+'"')<html.indexOf('<canvas id="sky"'));
 const tipAt=html.indexOf('id="tip"');
