@@ -4,20 +4,20 @@ Developed by **Chezburber Studios**. Support: **chezburbermerch@gmail.com**.
 
 A keyboard-first typing adventure with six routes, 21 lessons and an offline desktop app. No accounts or server are required.
 
-[Full feature list](FEATURES.md) · [Screenshot gallery](SCREENSHOTS.md) · [Current Help](LostKeys-Help-12.4.0.md) · [Download 12.4.0](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.4.0)
+[Full feature list](FEATURES.md) · [Screenshot gallery](SCREENSHOTS.md) · [Current Help](LostKeys-Help-12.5.0.md) · [Latest release 12.5.0](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.5.0)
 
 [![Chezburber and the Lost Keys title screen](docs/screenshots/12.4.0/01-title-fresh.png)](SCREENSHOTS.md)
 
 ## Download
 
-Download the ready-made packages from the [12.4.0 GitHub release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.4.0):
+The latest published packages are on the [12.5.0 GitHub release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.5.0):
 
-- **Linux AppImage:** `Chezburber-and-the-Lost-Keys-12.4.0-linux-x64.AppImage`
-- **Linux unpacked build:** `Chezburber-and-the-Lost-Keys-12.4.0-linux-x64-unpacked.zip`
-- **Windows zip:** `Chezburber-and-the-Lost-Keys-12.4.0-win-x64.zip`
+- **Windows MSI:** `Chezburber-and-the-Lost-Keys-12.5.0-win-x64.msi`
+- **Windows setup program:** `Chezburber-and-the-Lost-Keys-12.5.0-win-x64-setup.exe`
+- **Windows zip:** `Chezburber-and-the-Lost-Keys-12.5.0-win-x64.zip`
 - **Checksums:** `SHA256SUMS.txt`
 
-The Windows zip was built on Linux and has not been run on a real Windows computer.
+The MSI uses Windows Installer rollback on a failed install. The setup backs up the current installation before an upgrade and restores the old files, shortcuts and uninstall entry if the new version fails. Both keep player saves on uninstall. The MSI, setup and zip are checked on real Windows runners. Linux AppImage and unpacked packages for 12.4.0 remain on the [12.4.0 release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.4.0).
 
 ## Play
 
@@ -35,7 +35,7 @@ Lost Keys-original code and materials are **source-available proprietary softwar
 
 ## Current version
 
-Current source: **12.4.0**. Build the current standalone HTML with `python3 build.py` and rebuild the desktop packages in `desktop/dist` with `npm run dist` and `npm run dist:win` in `desktop`. The ready-made Linux and Windows packages for 12.4.0 are on the [12.4.0 GitHub release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.4.0). The Windows zip was built on Linux and has not been run on a real Windows computer. This repository contains the local Classroom boundary only; it does not include a hosted classroom edition with teacher accounts or a class server. See [CHANGELOG.md](CHANGELOG.md) and [LostKeys-Help-12.4.0.md](LostKeys-Help-12.4.0.md).
+Current source: **12.5.0**. Build the current standalone HTML with `python3 build.py` and rebuild the desktop packages in `desktop/dist` with `npm run dist` and `npm run dist:win` in `desktop`. The latest published release is [12.5.0](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.5.0). The public 12.4.0 Windows zip and the 12.5.0 Windows MSI, setup and zip passed the native packaged-app checks on real Windows runners (Windows Server 2022 and 2025). The checks cover MSI install rollback and restore of a failed setup upgrade. A home Windows 10 or 11 PC was not tested. This repository contains the local Classroom boundary only; it does not include a hosted classroom edition with teacher accounts or a class server. See [CHANGELOG.md](CHANGELOG.md) and [LostKeys-Help-12.5.0.md](LostKeys-Help-12.5.0.md).
 
 ## Questions and bug reports
 
@@ -61,12 +61,12 @@ npm run dist
 
 This writes `desktop/dist/linux-unpacked/chezburber` and a single-file AppImage in `desktop/dist/`. To add the game to your app menu with its real icon, run `bash desktop/install-launcher.sh`. Use `bash desktop/install-launcher.sh --uninstall` to remove it. The desktop window starts full screen. `F11` toggles full screen and `Ctrl+Q` quits. All other keys, including `Esc`, go to the game. In the certificate preview, **Print…** opens the system print dialog, **Save as PDF…** saves a one-page PDF (the game suggests a name in your documents folder), and **Close** or `Esc` returns to the report. One dialog is open at a time. See `desktop/README.md` for details.
 
-To build the Windows zip instead (or as well):
+To build the Windows setup and zip instead (or as well):
 
 ```sh
 cd desktop
-npm run dist:win     # desktop/dist/Chezburber-and-the-Lost-Keys-12.4.0-win-x64.zip
-npm run dist:all     # Linux AppImage, unpacked folder and Windows zip
+npm run dist:win     # Windows setup .exe and portable .zip
+npm run dist:all     # Linux AppImage, unpacked folder, Windows setup and Windows zip
 ```
 
 ## Platforms
@@ -74,7 +74,7 @@ npm run dist:all     # Linux AppImage, unpacked folder and Windows zip
 The game needs a physical keyboard. The standalone `LostKeys.html` works offline from a local file in Chrome or Chromium on Linux, Windows and Chromebooks. It makes no network requests.
 
 - **Linux:** `desktop/dist/linux-unpacked/chezburber` and the AppImage. Both pass the packaged app check under Xvfb (title, PIN, Classroom boundary, keyboard input, certificate preview, exit and restart persistence).
-- **Windows:** `desktop/dist/Chezburber-and-the-Lost-Keys-12.4.0-win-x64.zip` is built from the same Electron sources and `LostKeys.html`. It was not run on a real Windows computer. Wine starts it but the Electron runtime crashes under Wine, so test the zip on Windows before release.
+- **Windows:** The public 12.4.0 zip and the 12.5.0 MSI, setup (`Chezburber-and-the-Lost-Keys-12.5.0-win-x64-setup.exe`) and zip pass `desktop/app-check.cjs` on real GitHub Windows runners (Windows Server 2022 and 2025). Checks cover silent MSI install, uninstall with saves kept, failed-install rollback and cleanup; silent setup install, failed-upgrade rollback of old files, shortcuts and uninstall entry, successful reinstall, uninstall with saves kept, and shortcut removal. The Windows Server 2022 job uploads the tested MSI, setup, zip and checksums. A physical Windows 10 or 11 home PC was not available. The packages are not code-signed, so Windows can show a SmartScreen or unknown-publisher warning. See [desktop/README.md](desktop/README.md) to sign with your own certificate and to verify the SHA-256 checksum.
 - **Chromebooks:** open `LostKeys.html` in Chrome from local storage. Chrome's file:// saving and keyboard input were tested; a physical Chromebook was not available.
 
 ## Development
@@ -97,7 +97,7 @@ Real-browser and packaged-app checks (need Node 22+ and Chrome/Chromium; set `CH
 node layout-check.cjs                  # 320 layout cases for daily reward messages
 node browser-check.cjs                 # Chrome: PIN/Classroom flows, real keyboard practice, 7 window sizes, offline and stress
 SHOTS=screenshots node browser-check.cjs   # also saves key PIN/Classroom screenshots
-node desktop/app-check.cjs             # packaged Linux app under xvfb-run; pass the AppImage path to test it too
+node desktop/app-check.cjs             # packaged desktop app: Linux under xvfb-run, Windows natively; pass an AppImage path to test it too
 ```
 
 `test.py` is the older optional Playwright check for environments where Playwright is installed. Browser checks above use the system Chrome directly and need no Python packages.
@@ -129,7 +129,7 @@ Choose Adventure from typing school. Read the dialogue with Next or Enter, or ju
 See [CHANGELOG.md](CHANGELOG.md) for the change history.
 
 ## Builder’s Workshop
-Select Build or Lessons → Builder’s Workshop. Choose a project and a displayed time and speed. Each countdown uses the whole seconds available at its target WPM, rounded down so the deadline is visible from the start. The first attempted character starts the clock. Match the case, punctuation and spaces. Use Shift for each capital (on the on-screen keyboard, tap Shift first). Mistakes affect accuracy and time, but never remove blocks. Pause with Esc. A timed result uses five correct characters per word. The clock stops on completion or expiration. Finish the entire paragraph before time runs out and meet the displayed WPM target. Speed is checked before rounding. Missing either goal ends the attempt without unlocking the model. Retry or choose a longer time. Existing unlocks are preserved.
+Select Build or Lessons → Builder’s Workshop. Choose a project and a displayed time and speed. Each countdown uses the whole seconds available at its target WPM, rounded down so the deadline is visible from the start. The first attempted character starts the clock. Match the case, punctuation and spaces. Use Shift for each capital (on the on-screen keyboard, tap Shift first). Mistakes affect accuracy and time, but never remove blocks. Pause with Esc. A timed result uses five correct characters per word. The clock stops on completion or expiration. Finish the entire paragraph before time runs out and meet the displayed WPM target. Speed is checked before rounding. Missing either goal ends the attempt without unlocking the model; retry or choose a longer time. Existing unlocks are preserved.
 
 Open Build, choose a completed project, and select View completed build to see it again. Best results and finished models use local browser storage. Changing browsers or switching to a different local file path can affect access to those records. Current partial attempts are kept in memory only.
 
