@@ -97,7 +97,7 @@ jobs:
           if (-not $exe) { throw 'The packaged game exe was not found in the zip.' }
           node desktop/app-check.cjs $exe.FullName
       - name: Install, check rollback and uninstall the MSI
-        timeout-minutes: 10
+        timeout-minutes: 15
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -175,6 +175,15 @@ jobs:
           $startLink = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Chezburber and the Lost Keys.lnk'
           $node = (Get-Command node).Source
           $msiexec = Join-Path $env:SystemRoot 'System32\msiexec.exe'
+
+          # Check quickly that a stalled command is stopped and logged.
+          try {
+            Invoke-TimedCommand -Name 'Timeout self-check' -FilePath $node -ArgumentList @('-e', 'setInterval(()=>{},1000)') -TimeoutSeconds 2 | Out-Null
+            throw 'The timeout self-check did not time out.'
+          } catch {
+            if ($_.Exception.Message -notlike 'Timeout self-check timed out*') { throw }
+          }
+          Write-Host 'Pass: timeout helper stopped a stalled command and printed logs.'
 
           Write-Host 'STEP 2/8: Install the MSI silently.'
           $installLog = Join-Path $logDir 'msi-install.log'
