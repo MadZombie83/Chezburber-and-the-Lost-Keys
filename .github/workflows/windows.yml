@@ -41,7 +41,7 @@ jobs:
           Expand-Archive -LiteralPath $zip -DestinationPath $dest -Force
           $exe = Get-ChildItem $dest -Recurse -Filter 'Chezburber and the Lost Keys.exe' | Select-Object -First 1
           if (-not $exe) { throw 'The 12.4.0 packaged game exe was not found in the zip.' }
-          node desktop/app-check.cjs $exe.FullName
+          node desktop/app-check.cjs $exe.FullName --legacy-pace
 
   new-package:
     name: New setup, MSI and zip ${{ matrix.os }}
