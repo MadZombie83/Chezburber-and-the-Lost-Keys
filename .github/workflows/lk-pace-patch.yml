@@ -1,0 +1,12 @@
+name: Apply typing pace fix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply the typing pace patch and push to main
+        run: python3 .github/lk-pace-patch.py
