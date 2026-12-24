@@ -10,7 +10,7 @@ const players=(()=>{
     !v.list.some(p=>p.id===original.id)||!v.list.some(p=>p.id===v.active))throw Error('Invalid player list');
   return v
  }
- let state;
+ let state,paceResetNotice=false;
  try{state=read()}catch{state={active:original.id,list:[original]}}
  const current=state.active;
  const key=(name,id=current)=>id===original.id?name:'lostkeys.'+id+'.'+name;
@@ -382,12 +382,14 @@ const players=(()=>{
   })
  }
  function start(){
-  $('players').onclick=()=>menu();badge();
-  const prefs=get('preferences');
-  if([6,12,18,24,36,48].includes(prefs.speed))$('speed').selectedIndex=[6,12,18,24,36,48].indexOf(prefs.speed);
+  $('players').onclick=()=>menu();badge();paceResetNotice=false;
+  const prefs=get('preferences'),speeds=[6,12,18,24,36,48];
+  const badPace=Object.prototype.hasOwnProperty.call(prefs,'speed')&&!speeds.includes(prefs.speed);
+  if(speeds.includes(prefs.speed))$('speed').selectedIndex=speeds.indexOf(prefs.speed);
   if(prefs.hands===false){hands=false;$('hands').textContent='Show hands'}
   if(typeof setEasyFont==='function')setEasyFont(prefs.easyFont===true);
   if(typeof setGuideLeft==='function')setGuideLeft(prefs.guideLeft===true);
+  if(badPace){paceResetNotice=true;preferences()}
   let skip=false;
   try{skip=sessionStorage.getItem('lostkeys.enter')===current;sessionStorage.removeItem('lostkeys.enter')}catch{}
   if(!skip&&state.list.length>1)menu()
@@ -395,5 +397,6 @@ const players=(()=>{
  function preferences(){
   try{localStorage.setItem(key('preferences'),JSON.stringify({speed:pace(),hands,easyFont:typeof easyFont==='boolean'?easyFont:false,guideLeft:typeof guideLeft==='boolean'?guideLeft:false}))}catch{}
  }
- return {key,start,preferences,menu,deleteList,exportData,importData,list:()=>{try{return read().list}catch{return [original]}},current:()=>current}
+ function takePaceReset(){const v=paceResetNotice;paceResetNotice=false;return v}
+ return {key,start,preferences,menu,deleteList,exportData,importData,takePaceReset,list:()=>{try{return read().list}catch{return [original]}},current:()=>current}
 })();

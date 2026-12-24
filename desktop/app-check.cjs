@@ -6,7 +6,7 @@
 // All platforms: CHEZBURBER_USER_DATA points the app at a throwaway profile.
 const {spawn,spawnSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),net=require('net'),assert=require('assert');
 const {setTimeout:sleep}=require('timers/promises');
-const shots=process.env.SHOTS||'';
+const shots=process.env.SHOTS||'',VERSION=require('./package.json').version;
 function freePort(){return new Promise((res,rej)=>{const s=net.createServer();s.once('error',rej);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>res(p))})})}
 function launch(exe,port,config){
  const nativeWin=process.platform==='win32',nativeMac=process.platform==='darwin',wineWin=!nativeWin&&!nativeMac&&exe.toLowerCase().endsWith('.exe'),direct=nativeWin||nativeMac||!!process.env.DISPLAY;
@@ -116,6 +116,29 @@ async function main(){
    assert.equal(await entry.run('pace()===24 && $("speed").value==="24"'),true,'Options pace choice sets 24 WPM');
    assert.equal(await entry.run('JSON.parse(localStorage.getItem("preferences")).speed'),24,'chosen pace is saved');
    await entry.run('setPace(6)');
+   await entry.run('showTitle();aboutGame()');
+   assert.equal(await entry.run('$("heading").textContent'),'About Chezburber and the Lost Keys');
+   assert.equal(await entry.run('$("copy").textContent.startsWith('+JSON.stringify('Version '+VERSION+'.')+')'),true,'About shows the version');
+   await entry.run('$("panel").close()');
+   // A bad saved pace from the old bug resets to 6 WPM with a one-time note.
+   await entry.run('localStorage.setItem("preferences",JSON.stringify({speed:null,hands:true}))');
+   await entry.send('Page.reload');
+   for(let i=0;i<100;i++){
+    await sleep(100);
+    try{if(await entry.run('document.readyState==="complete" && typeof players!=="undefined" && !!window.chezburberDesktop && $("panel").open'))break;}catch{}
+   }
+   assert.equal(await entry.run('$("heading").textContent'),'Typing pace reset','pace reset note opens after reload with a bad saved pace');
+   assert.equal(await entry.run('$("copy").textContent.includes("reset to 6 WPM")'),true,'pace reset note copy');
+   assert.equal(await entry.run('pace()'),6,'bad saved pace loads at 6 WPM');
+   assert.equal(await entry.run('JSON.parse(localStorage.getItem("preferences")).speed'),6,'bad saved pace heals to 6 WPM');
+   await clickText(entry.run,'Got it');
+   assert.equal(await entry.run('$("panel").open'),false,'Got it closes the pace reset note');
+   await entry.send('Page.reload');
+   for(let i=0;i<100;i++){
+    await sleep(100);
+    try{if(await entry.run('document.readyState==="complete" && typeof players!=="undefined" && !!window.chezburberDesktop'))break;}catch{}
+   }
+   assert.equal(await entry.run('$("panel").open'),false,'pace reset note shows only once');
   }
   // Classroom edition on: student menus hide dashboard/delete; direct call needs PIN.
   await entry.run('showTitle();optionsMenu()');await clickText(entry.run,'Adult controls');

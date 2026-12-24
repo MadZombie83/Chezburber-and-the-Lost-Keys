@@ -4,7 +4,7 @@
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),net=require('net'),assert=require('assert');
 const {pathToFileURL}=require('url');
 const {setTimeout:sleep}=require('timers/promises');
-const shots=process.env.SHOTS||'';
+const shots=process.env.SHOTS||'',VERSION=require('./desktop/package.json').version;
 function findChrome(){
  for(const p of [process.env.CHROME,'google-chrome','google-chrome-stable','chromium','chromium-browser'].filter(Boolean)){
   if(p.includes(path.sep)&&fs.existsSync(p))return p;
@@ -243,6 +243,27 @@ async function main(){
   assert.equal(await run('pace()'),6,'choosing 6 WPM restores pace 6');
   await run('$("panel").close()');
   console.log('Pass: Options Typing pace sets, saves, reloads and shows 24 WPM without NaN');
+  // A bad saved pace from the old bug heals to 6 WPM with a one-time note; About shows the version.
+  await run(`localStorage.setItem(players.key('preferences'),JSON.stringify({speed:null,hands:true}))`);
+  await reload();
+  assert.equal(await run('$("heading").textContent'),'Typing pace reset','pace reset note opens for a bad saved pace');
+  const resetCopy=await run('$("copy").textContent');
+  assert(resetCopy.includes('reset to 6 WPM')&&resetCopy.includes('Options → Typing pace'),'pace reset note copy: '+resetCopy);
+  assert.equal(await run('pace()'),6,'bad saved pace loads at 6 WPM');
+  const healedPrefs=await run(`JSON.parse(localStorage.getItem(players.key('preferences')))`);
+  assert.equal(healedPrefs.speed,6,'bad saved pace is saved as 6 WPM');
+  assert.equal(healedPrefs.hands,true,'other saved preferences stay');
+  await shot('lk-pace-reset-note');
+  await clickText('Got it');await wait(80);
+  assert.equal(await run('$("panel").open'),false,'Got it closes the pace reset note');
+  await reload();
+  assert.equal(await run('$("panel").open'),false,'pace reset note shows only once');
+  await run('showTitle();aboutGame()');
+  const about=await run('$("copy").textContent');
+  assert(about.startsWith('Version '+VERSION+'.'),'About shows the version: '+about.slice(0,80));
+  await shot('lk-about-version');
+  await run('$("panel").close()');
+  console.log('Pass: bad saved pace resets to 6 WPM with a one-time note, and About shows the version');
   // 5. Certificate preview in the desktop-style bridge, including layout and Close return.
   await run(`(()=>{const id=players.current(),k=players.key('tutor.1');const t=JSON.parse(localStorage.getItem(k));t.best=Object.fromEntries([...Array(21)].map((_,i)=>[i,95]));localStorage.setItem(k,JSON.stringify(t));})()`);
   await reload();

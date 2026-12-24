@@ -1,68 +1,86 @@
 # Chezburber and the Lost Keys screenshots
 
-Gallery from **Chezburber and the Lost Keys 12.4.0** and **12.0.0** test builds using sample profiles and fictional test data. No private player names, real save files, PINs or personal information were used. The sample certificate uses the name **Alex**.
+Gallery from **Chezburber and the Lost Keys 12.5.0** and **12.0.0** test builds using sample profiles and fictional test data. No private player names, real save files, PINs or personal information were used. The sample certificate uses the name **Alex**. The 12.5.0 images were captured on the rebuilt 12.5.0 build; the `docs/screenshots/12.4.0/` folder stays for history.
 
-[Full feature list](FEATURES.md) · [Current Help](LostKeys-Help-12.4.0.md) · [README](README.md)
+[Full feature list](FEATURES.md) · [Current Help](LostKeys-Help-12.5.0.md) · [README](README.md)
 
-## 12.4.0 additions — simplified title, Sibling Race, accuracy-first, accessibility
+## 12.5.0 additions — typing pace fix, version in About and one-time pace reset note
+
+### Options → Typing pace at 24 WPM
+
+![Options with Typing pace at 24 WPM](docs/screenshots/12.5.0/16-options-typing-pace.png)
+
+### Typing pace menu with 24 WPM as the current pace
+
+![Typing pace menu with 24 WPM as the current pace](docs/screenshots/12.5.0/17-typing-pace-menu.png)
+
+### One-time pace reset note for an old broken saved pace
+
+![Typing pace reset note](docs/screenshots/12.5.0/18-pace-reset-note.png)
+
+### About shows the game version
+
+![About dialog with Version 12.5.0](docs/screenshots/12.5.0/19-about-version.png)
+
+## 12.5.0 gallery — simplified title, Sibling Race, accuracy-first, accessibility
 
 ### New title screen (fresh player: one Play door, greyed Explore)
 
-![Chezburber and the Lost Keys: fresh title screen](docs/screenshots/12.4.0/01-title-fresh.png)
+![Chezburber and the Lost Keys: fresh title screen](docs/screenshots/12.5.0/01-title-fresh.png)
 
 ### Returning player title (Play continues progress, Explore active after the first route)
 
-![Chezburber and the Lost Keys: returning title screen](docs/screenshots/12.4.0/02-title-returning.png)
+![Chezburber and the Lost Keys: returning title screen](docs/screenshots/12.5.0/02-title-returning.png)
 
 ### Guided tutorial chapter 1 (posture and hand film)
 
-![Chezburber and the Lost Keys: guided tutorial chapter 1](docs/screenshots/12.4.0/03-tutorial-chapter-1.png)
+![Chezburber and the Lost Keys: guided tutorial chapter 1](docs/screenshots/12.5.0/03-tutorial-chapter-1.png)
 
 ### Sibling Race setup, start, mid-race and finish
 
-![Sibling Race setup](docs/screenshots/12.4.0/04-race-setup.png)
+![Sibling Race setup](docs/screenshots/12.5.0/04-race-setup.png)
 
-![Sibling Race start](docs/screenshots/12.4.0/05-race-start.png)
+![Sibling Race start](docs/screenshots/12.5.0/05-race-start.png)
 
-![Sibling Race mid-race](docs/screenshots/12.4.0/06-race-mid.png)
+![Sibling Race mid-race](docs/screenshots/12.5.0/06-race-mid.png)
 
-![Sibling Race finish](docs/screenshots/12.4.0/07-race-finish.png)
+![Sibling Race finish](docs/screenshots/12.5.0/07-race-finish.png)
 
 ### Route-complete celebration with accuracy card
 
-![Route celebration with accuracy card](docs/screenshots/12.4.0/08-celebration.png)
+![Route celebration with accuracy card](docs/screenshots/12.5.0/08-celebration.png)
 
 ### Progress report (accuracy heatmap and accuracy chart primary, WPM secondary)
 
-![Progress report accuracy-first](docs/screenshots/12.4.0/09-progress-report.png)
+![Progress report accuracy-first](docs/screenshots/12.5.0/09-progress-report.png)
 
 ### Options accessibility toggles
 
-![Options with letter-friendly font and left-handed mirror](docs/screenshots/12.4.0/10-options-accessibility.png)
+![Options with letter-friendly font and left-handed mirror](docs/screenshots/12.5.0/10-options-accessibility.png)
 
 ### Letter-friendly font and mirrored finger guide
 
-![Typing school with letter-friendly font and mirrored guide](docs/screenshots/12.4.0/11-easyread-mirrored-guide.png)
+![Typing school with letter-friendly font and mirrored guide](docs/screenshots/12.5.0/11-easyread-mirrored-guide.png)
 
-## 12.4.0 classroom edition screens (local boundary)
+## 12.5.0 classroom edition screens (local boundary)
 
 Classroom edition is off by default. The switch and its label stay behind the parent PIN in **Options → Adult controls**. When it is on, student screens hide **Parent dashboard** and **Delete player or saved data**; direct calls still ask for the PIN.
 
 ### Adult controls with Classroom edition on (owner view)
 
-![Adult controls with Classroom edition on](docs/screenshots/12.4.0/12-classroom-adult-controls.png)
+![Adult controls with Classroom edition on](docs/screenshots/12.5.0/12-classroom-adult-controls.png)
 
 ### Student Options in Classroom edition (Parent dashboard and Delete hidden)
 
-![Student Options with Parent dashboard and Delete hidden](docs/screenshots/12.4.0/13-classroom-student-options.png)
+![Student Options with Parent dashboard and Delete hidden](docs/screenshots/12.5.0/13-classroom-student-options.png)
 
 ### Student Players list in Classroom edition (Delete hidden)
 
-![Student Players list with Delete hidden](docs/screenshots/12.4.0/14-classroom-players.png)
+![Student Players list with Delete hidden](docs/screenshots/12.5.0/14-classroom-players.png)
 
 ### Student tries Adult controls: parent PIN gate
 
-![Parent PIN gate for Adult controls](docs/screenshots/12.4.0/15-classroom-pin-gate.png)
+![Parent PIN gate for Adult controls](docs/screenshots/12.5.0/15-classroom-pin-gate.png)
 
 ## 12.0.0 gallery
 

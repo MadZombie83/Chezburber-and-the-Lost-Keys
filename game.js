@@ -1,3 +1,4 @@
+const GAME_VERSION='12.5.0';
 let firstClear=false,lastPaceTip=null;
 const lessons=[
  ['Rivet','Gearworks','fj fj ff jj fj jf fff jjj fj jf fj fj'],
@@ -281,7 +282,13 @@ function paceMenu(){
  ])
 }
 function aboutGame(){
- dialog('About Chezburber and the Lost Keys','© Chezburber Studios. A typing adventure through Keycap Kingdom with nine runners, six routes and '+tutor.count+' typing lessons in six stages. It works offline with no accounts. Your progress stays on this device.',[['Back',()=>{}]])
+ dialog('About Chezburber and the Lost Keys','Version '+GAME_VERSION+'. © Chezburber Studios. A typing adventure through Keycap Kingdom with nine runners, six routes and '+tutor.count+' typing lessons in six stages. It works offline with no accounts. Your progress stays on this device.',[['Back',()=>{}]])
+}
+function paceResetNote(reopenChooser=false){
+ dialog('Typing pace reset','The saved typing pace could not be read, so it was reset to 6 WPM. Pick a new pace in Options → Typing pace.',[
+  ['Got it',()=>{if(reopenChooser)players.menu()}],
+  ['Typing pace…',paceMenu]
+ ])
 }
 function titleMenu(){
  const keys=lessons.filter((_,i)=>unlocked(i+3)).length;
@@ -356,6 +363,11 @@ function tick(now){
  }
 }
 function frame(now){if($('realm').open){last=now;kingdom.paint(now);requestAnimationFrame(frame);return}tick(now);music.refresh();if(race.active)race.paint(now);else if(gallery.length&&$('panel').open)animateGallery(now);else{if(job)island();else world();if(mode!=='story'&&!job?.done)board()}requestAnimationFrame(frame)}
-players.start();fit();new ResizeObserver(fit).observe($('sky'));ui();showTitle();requestAnimationFrame(frame);
+players.start();fit();new ResizeObserver(fit).observe($('sky'));ui();showTitle();
+if(players.takePaceReset()){
+ const chooser=$('panel').open&&$('heading').textContent==='Who’s playing?';
+ if(!$('panel').open||chooser){if($('panel').open)$('panel').close();paceResetNote(chooser)}
+}
+requestAnimationFrame(frame);
 
 new ResizeObserver(showPage).observe($('passage'));

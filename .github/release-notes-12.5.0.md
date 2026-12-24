@@ -2,7 +2,7 @@ Chezburber and the Lost Keys 12.5.0 — Windows, Linux, Chromebook and macOS pac
 
 A keyboard-first typing adventure with six routes, 21 lessons and an offline desktop app. The game and all player saves are unchanged from 12.4.0. This release adds Windows installers with automatic rollback of a failed install, Linux AppImage, Flatpak and Debian packages, a Chromebook package and macOS packages.
 
-**Rebuilt on 2026-12-24:** all 12.5.0 packages now include the typing pace fix. If you installed an earlier 12.5.0 package, download and install this rebuilt package. Player saves stay.
+**Rebuilt on 2026-12-24:** all 12.5.0 packages now include the typing pace fix, a one-time note when a saved pace from the old bug is reset to 6 WPM, and the version in **About**. If you installed an earlier 12.5.0 package, download and install this rebuilt package. Player saves stay.
 
 ## Downloads
 
@@ -41,6 +41,8 @@ Linux 12.4.0 AppImage and unpacked packages remain on the [12.4.0 release](https
 - `desktop/app-check.cjs` runs natively on Windows and uses a throwaway profile so checks do not touch real saves.
 - `scripts/build-packages.py` now copies only packages for the current version, builds Chromebook packages and writes `SHA256SUMS.txt`.
 - Fixed **Options → Typing pace** for 12, 18, 24, 36 and 48 WPM: only the 6 WPM option had a value, so choosing a faster pace showed `NaN WPM` and the run and runner did not display correctly. All six options now carry their numeric value, and the pace falls back to 6 WPM if the value is unreadable. The bug was in the shared HTML and affected every platform. The 12.5.0 packages were rebuilt and replaced on 2026-12-24 with this fix.
+- Players who picked a pace above 6 WPM before the fix had an unreadable saved pace. On the first start after the update, the game heals the saved pace to 6 WPM, keeps the other preferences and shows a one-time **Typing pace reset** note. Pick a faster pace again in **Options → Typing pace**. The note does not show again on later starts.
+- **About** now shows the version: “Version 12.5.0.”
 
 ## Checks and limits
 
@@ -49,7 +51,7 @@ Linux 12.4.0 AppImage and unpacked packages remain on the [12.4.0 release](https
 - Linux packages are built and checked on an Ubuntu GitHub runner under Xvfb. The Flatpak bundle is installed and run before the packaged-app check. A physical Chromebook was not tested; ChromeOS was not available in CI.
 - macOS packages are built and checked on a macOS GitHub runner. A physical Mac with a home user account was not tested.
 - Windows packages are not code-signed; Windows SmartScreen can show an unknown-publisher warning. The macOS app is ad-hoc signed only and is not Developer ID signed or notarized, so macOS Gatekeeper can warn. The Flatpak bundle is not signed with a repository key. To use your own signing certificates, see `desktop/README.md`.
-- The rebuilt 12.5.0 packages passed the same Windows, Linux, Chromebook and macOS build and app checks on GitHub Actions runners on 2026-12-24, including a new check for choosing 24 WPM in **Options → Typing pace**.
+- The rebuilt 12.5.0 packages passed the same Windows, Linux, Chromebook and macOS build and app checks on GitHub Actions runners on 2026-12-24, including checks for choosing 24 WPM in **Options → Typing pace**, the one-time pace reset note saved as 6 WPM, and the version in **About**.
 - Check `SHA256SUMS.txt` before opening a package: run `Get-FileHash -Algorithm SHA256 <file>` in PowerShell, `sha256sum -c SHA256SUMS.txt` on Linux or macOS, and compare the value.
 
 Saves stay in the app's own profile folder, separate from browser saves. Use **Players → Export player** for backups. The parent PIN and local Classroom edition boundary are included; there is no hosted classroom server.

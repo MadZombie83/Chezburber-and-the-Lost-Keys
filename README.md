@@ -6,7 +6,7 @@ A keyboard-first typing adventure with six routes, 21 lessons and an offline des
 
 [Full feature list](FEATURES.md) · [Screenshot gallery](SCREENSHOTS.md) · [Current Help](LostKeys-Help-12.5.0.md) · [Latest release 12.5.0](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.5.0)
 
-[![Chezburber and the Lost Keys title screen](docs/screenshots/12.4.0/01-title-fresh.png)](SCREENSHOTS.md)
+[![Chezburber and the Lost Keys title screen](docs/screenshots/12.5.0/01-title-fresh.png)](SCREENSHOTS.md)
 
 ## Download
 
@@ -33,7 +33,7 @@ Build the standalone edition, then open `LostKeys.html` in a modern browser:
 python3 build.py
 ```
 
-The standalone edition embeds the supplied Chezburber and Nuggy reference artwork and runs offline. The Crew menu changes the active runner. Lessons opens any route. Use Esc to pause. On the title screen, **Play** starts the guided tutorial film for a brand-new player or continues Today’s practice for a returning player. **Explore** opens Keycap Kingdom after the first route. **Sibling Race** in Options or Lessons is a two-player, one-keyboard race. The pace auto-suggestion is the default path after clean wins or repeated losses; manual pace choice lives in **Options → Typing pace**. Options also has a per-profile letter-friendly font and a left-handed mirrored finger guide. Read the text across the top of the screen. Press Space when the gold highlight is blank. Each correct keystroke moves the runner one tile. At five characters per word, the scrolling rate is WPM / 12 tiles per second. Four tiles of initial lead give eight seconds at 6 WPM. Incorrect taps cost time and accuracy. Accuracy and streaks lead results and reports; WPM is secondary in results and prominent in the Parent dashboard and report. Best route accuracy and runner choice use browser storage when available.
+The standalone edition embeds the supplied Chezburber and Nuggy reference artwork and runs offline. The Crew menu changes the active runner. Lessons opens any route. Use Esc to pause. On the title screen, **Play** starts the guided tutorial film for a brand-new player or continues Today’s practice for a returning player. **Explore** opens Keycap Kingdom after the first route. **Sibling Race** in Options or Lessons is a two-player, one-keyboard race. The pace auto-suggestion is the default path after clean wins or repeated losses; manual pace choice lives in **Options → Typing pace**. If an earlier 12.5.0 build saved a broken pace, the game resets it to 6 WPM and shows a one-time note. **About** shows the game version. Options also has a per-profile letter-friendly font and a left-handed mirrored finger guide. Read the text across the top of the screen. Press Space when the gold highlight is blank. Each correct keystroke moves the runner one tile. At five characters per word, the scrolling rate is WPM / 12 tiles per second. Four tiles of initial lead give eight seconds at 6 WPM. Incorrect taps cost time and accuracy. Accuracy and streaks lead results and reports; WPM is secondary in results and prominent in the Parent dashboard and report. Best route accuracy and runner choice use browser storage when available.
 
 ## License
 
@@ -97,6 +97,7 @@ Core checks (no browser needed):
 
 ```sh
 node check.cjs          # game rules, lessons, saves, profiles, rewards, kingdom, Today's practice
+node docs-check.cjs     # version strings, Help link, package names, release run and screenshots agree
 node lock-check.cjs     # parent PIN, lockout, PIN gates and Classroom edition boundary
 node stress.cjs         # corrupt saves, long sessions, blocked storage, many players, import fuzz
 node audio-check.cjs    # soundtrack and sound playback

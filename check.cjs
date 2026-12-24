@@ -1551,6 +1551,39 @@ console.log('Pass: Today practice warm-up, lesson and review, title, Continue, m
  assert.equal(stat.hidden,false);
  console.log('Pass: accuracy-first stat cards, streaks and clean runs, 90% star rule intact, WPM secondary in results and reports, dashboard WPM, pace suggestion default, manual pace in Options');
 }
+// Version in About and the one-time pace reset note for a bad saved pace from the old bug.
+{
+ const version=JSON.parse(readFileSync('desktop/package.json','utf8')).version;
+ assert.equal(game.match(/const GAME_VERSION='([^']+)'/)?.[1],version,'game version matches desktop/package.json');
+ const B=m2boot({'preferences':JSON.stringify({speed:null,hands:true})});
+ assert.equal(B.nodes.heading.textContent,'Typing pace reset','bad saved pace shows the reset note');
+ assert(B.nodes.copy.textContent.includes('reset to 6 WPM')&&B.nodes.copy.textContent.includes('Options → Typing pace'),B.nodes.copy.textContent);
+ assert.equal(B.nodes.statCard.hidden,true,'reset note has no stat card');
+ assert.equal(B.run('pace()'),6,'bad saved pace loads at 6 WPM');
+ const healed=JSON.parse(B.data.get('preferences'));
+ assert.equal(healed.speed,6,'bad saved pace is saved as 6 WPM');
+ assert.equal(healed.hands,true,'other saved preferences stay');
+ assert.deepEqual(B.nodes.opts.children.map(b=>b.textContent),['Got it','Typing pace…']);
+ assert.equal(B.nodes.__focused,B.nodes.opts.children[0],'Got it has default focus');
+ B.nodes.opts.children[1].onclick();
+ assert.equal(B.nodes.heading.textContent,'Typing pace');
+ B.nodes.opts.children.find(b=>b.textContent==='24 WPM').onclick();
+ assert.equal(JSON.parse(B.data.get('preferences')).speed,24,'the note opens Typing pace and saves the new choice');
+ const C=m2boot({'preferences':JSON.stringify({speed:24,hands:true})});
+ assert(!C.nodes.panel.open,'no reset note for a valid saved pace');
+ const D=m2boot({'preferences':JSON.stringify({hands:true})});
+ assert(!D.nodes.panel.open,'no reset note when no pace was saved');
+ D.run('showTitle();aboutGame()');
+ assert.equal(D.nodes.heading.textContent,'About Chezburber and the Lost Keys');
+ assert(D.nodes.copy.textContent.startsWith('Version '+version+'.'),D.nodes.copy.textContent.slice(0,80));
+ // A second player with a bad saved pace gets the note on boot, and Got it reopens the player chooser.
+ const P=m2boot({'lostkeys.players.1':JSON.stringify({active:'original',list:[{id:'original',name:'Alex'},{id:'px1',name:'Sam'}]}),'preferences':JSON.stringify({speed:null})});
+ assert.equal(P.nodes.heading.textContent,'Typing pace reset','bad pace on a multi-player boot shows the note');
+ P.nodes.opts.children[0].onclick();
+ assert.equal(P.nodes.heading.textContent,'Who’s playing?','Got it reopens the player chooser');
+ assert.equal(JSON.parse(P.data.get('preferences')).speed,6);
+ console.log('Pass: version in About and one-time pace reset note heals a bad saved pace to 6 WPM without touching other preferences');
+}
 // Extras: letter-friendly font and left-handed mirrored finger guide, per profile and persisted.
 {
  const txtOf=el=>[el.textContent||'',...(el.children||[]).map(txtOf)].join(' ');
