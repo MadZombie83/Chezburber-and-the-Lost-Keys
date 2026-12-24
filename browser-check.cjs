@@ -227,6 +227,22 @@ async function main(){
   await esc();await wait(100);assert.equal(await run('$("heading").textContent'),'Trail paused');
   await enter();await wait(100);assert.equal(await run('$("panel").open'),false);
   console.log('Pass: real keyboard Today’s practice (all three parts), Enter between parts, Escape pause and resume');
+  // Manual pace choice keeps a real numeric pace in a native select and never shows NaN.
+  await run('showTitle();optionsMenu()');await clickText('Typing pace');
+  assert.equal(await run('$("heading").textContent'),'Typing pace');
+  await clickText('24 WPM');await wait(80);
+  assert.equal(await run('pace()'),24,'choosing 24 WPM in Options sets pace 24');
+  assert.equal(await run('$("speed").value'),'24','speed select value matches the chosen pace');
+  assert.equal(await run('JSON.parse(localStorage.getItem(players.key("preferences"))).speed'),24,'chosen pace is saved');
+  await reload();
+  assert.equal(await run('pace()'),24,'saved pace reloads');
+  await run('optionsMenu()');
+  const paceText=await run('$("opts").textContent');
+  assert(paceText.includes('24 WPM · parents & teachers')&&!paceText.includes('NaN'),'Options shows 24 WPM: '+paceText.slice(0,120));
+  await clickText('Typing pace');await clickText('6 WPM');await wait(80);
+  assert.equal(await run('pace()'),6,'choosing 6 WPM restores pace 6');
+  await run('$("panel").close()');
+  console.log('Pass: Options Typing pace sets, saves, reloads and shows 24 WPM without NaN');
   // 5. Certificate preview in the desktop-style bridge, including layout and Close return.
   await run(`(()=>{const id=players.current(),k=players.key('tutor.1');const t=JSON.parse(localStorage.getItem(k));t.best=Object.fromEntries([...Array(21)].map((_,i)=>[i,95]));localStorage.setItem(k,JSON.stringify(t));})()`);
   await reload();

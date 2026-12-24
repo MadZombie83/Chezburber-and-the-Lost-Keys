@@ -1482,6 +1482,8 @@ console.log('Pass: Today practice warm-up, lesson and review, title, Continue, m
 {
  const txtOf=el=>[el.textContent||'',...(el.children||[]).map(txtOf)].join(' ');
  assert(html.includes('#speed{display:none}'),'manual speed select is hidden from the play screen');
+ const speedOpts=[...html.match(/<select[^>]*id="speed"[^>]*>([\s\S]*?)<\/select>/)[1].matchAll(/<option(?:\s+value="([^"]*)")?[^>]*>([^<]+)<\/option>/g)].map(m=>[m[1]??null,m[2].trim()]);
+ assert.deepEqual(speedOpts,[['6','6 WPM'],['12','12 WPM'],['18','18 WPM'],['24','24 WPM'],['36','36 WPM'],['48','48 WPM']],'every pace option has its numeric value');
  const A=m2boot();
  A.run(`$('speed').value='12';optionsMenu()`);
  const paceBtn=A.nodes.opts.children.find(b=>b.textContent==='Typing pace');
@@ -1491,6 +1493,8 @@ console.log('Pass: Today practice warm-up, lesson and review, title, Continue, m
  const p24=A.nodes.opts.children.find(b=>b.textContent==='24 WPM');assert(p24,'24 WPM choice');
  p24.onclick();
  assert.equal(A.run(`$('speed').value`),'24','manual pace choice sets the starting pace');
+ assert.equal(A.run(`$('speed').value='';pace()`),6,'an unreadable speed value falls back to 6 WPM');
+ A.run(`$('speed').value='24'`);
  assert.equal(JSON.parse(A.data.get('preferences')).speed,24,'manual pace choice is saved for the player');
  assert.equal(A.nodes.panel.open,false);
  // A clean route win shows a big accuracy card, best streak, clean run, and WPM only as a small secondary stat.

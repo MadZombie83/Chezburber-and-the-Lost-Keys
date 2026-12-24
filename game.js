@@ -28,7 +28,7 @@ try{
 }catch{}
 let storageOK=true;
 function save(){saved.hero=hero;try{localStorage.setItem(players.key('lostkeys1'),JSON.stringify(saved))}catch{storageOK=false}}
-const text=()=>job?projects[job.i][2]:training?drills[step][2]:lessons[level][2],key=()=>(text()[n]||'').toLowerCase(),pace=()=>parseInt($('speed').value),accuracy=()=>attempts?Math.round(n/attempts*100):100;
+const paceChoices=[6,12,18,24,36,48],text=()=>job?projects[job.i][2]:training?drills[step][2]:lessons[level][2],key=()=>(text()[n]||'').toLowerCase(),pace=()=>{const v=parseInt($('speed').value,10);return paceChoices.includes(v)?v:6},accuracy=()=>attempts?Math.round(n/attempts*100):100;
 function tone(f){
  if(!aud)return;
  try{ac??=new AudioContext();ac.resume();let o=ac.createOscillator(),a=ac.createGain();o.type='triangle';o.frequency.value=f;o.connect(a);a.connect(ac.destination);a.gain.value=.036;a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.15);o.start();o.stop(ac.currentTime+.16)}catch{}

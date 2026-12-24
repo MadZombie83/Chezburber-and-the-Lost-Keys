@@ -2,6 +2,11 @@
 
 Current source version: **12.5.0**. Entries are listed newest first.
 
+## Typing pace NaN fix (2026-12-24)
+- Fixed **Options → Typing pace** for 12, 18, 24, 36 and 48 WPM: only the 6 WPM option had a `value` attribute, so choosing any faster pace cleared the hidden speed select and made `pace()` return `NaN`. The Options note showed `NaN WPM` and the run and runner did not display correctly. All six options now carry their numeric value, and `pace()` falls back to 6 WPM if the select has no valid value. The bug was in the shared HTML and affected every platform.
+- Added checks for the option values in `check.cjs`, for choosing, saving, reloading and displaying 24 WPM in a real browser in `browser-check.cjs`, and for the same choice in the packaged app in `desktop/app-check.cjs`.
+- This fixes the source. The 12.5.0 release packages still contain the old HTML until a new build replaces them.
+
 ## Forced restore test, Linux, Chromebook and macOS packages (2026-12-23)
 - Workflow fixes: the Flatpak check now uses a private D-Bus session when no session bus is present, and the Debian package check adds `--no-sandbox` for the unpacked package. The macOS package job runs on `macos-15-intel` because macOS arm64 runners had a capacity shortage. The publish script no longer includes `SHA256SUMS.txt` in its own file list.
 - The new Windows MSI, setup and zip job runs on `windows-2025` only, because Windows Server 2022 runners hung in the MSI step. The public 12.4.0 zip check still runs on `windows-2022` and `windows-2025`.
