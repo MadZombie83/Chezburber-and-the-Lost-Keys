@@ -15,18 +15,13 @@ EDITS = [
         "  // Manual pace choice keeps a numeric pace in the packaged app.\n  await entry.run('showTitle();optionsMenu()');await clickText(entry.run,'Typing pace');\n  await clickText(entry.run,'24 WPM');await sleep(80);\n  assert.equal(await entry.run('pace()===24 && $(\"speed\").value===\"24\"'),true,'Options pace choice sets 24 WPM');\n  assert.equal(await entry.run('JSON.parse(localStorage.getItem(\"preferences\")).speed'),24,'chosen pace is saved');\n  await entry.run('setPace(6)');",
         "  // Manual pace choice keeps a numeric pace in the packaged app. The public 12.4.0 zip predates the fix.\n  if(!legacyPace){\n   await entry.run('showTitle();optionsMenu()');await clickText(entry.run,'Typing pace');\n   await clickText(entry.run,'24 WPM');await sleep(80);\n   assert.equal(await entry.run('pace()===24 && $(\"speed\").value===\"24\"'),true,'Options pace choice sets 24 WPM');\n   assert.equal(await entry.run('JSON.parse(localStorage.getItem(\"preferences\")).speed'),24,'chosen pace is saved');\n   await entry.run('setPace(6)');\n  }",
     ),
-    (
-        ".github/workflows/windows.yml",
-        "          if (-not $exe) { throw 'The 12.4.0 packaged game exe was not found in the zip.' }\n          node desktop/app-check.cjs $exe.FullName",
-        "          if (-not $exe) { throw 'The 12.4.0 packaged game exe was not found in the zip.' }\n          node desktop/app-check.cjs $exe.FullName --legacy-pace",
-    ),
 ]
 
 COMMIT_MESSAGE = """Skip the pace fix check for the public 12.4.0 package
 
 The 12.4.0 release keeps the old speed select and must stay unchanged.
-Add --legacy-pace to desktop/app-check.cjs and use it only for the
-public 12.4.0 zip check; all 12.5.0 package checks still require the fix.
+Add --legacy-pace to desktop/app-check.cjs; the 12.4.0 zip check uses it
+and all 12.5.0 package checks still require the fix.
 
 🤖 Generated with Freebuff
 Co-Authored-By: Freebuff <noreply@freebuff.com>"""
