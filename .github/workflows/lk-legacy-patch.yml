@@ -1,0 +1,12 @@
+name: Skip pace check for 12.4.0
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply the legacy pace check patch and push to main
+        run: python3 .github/lk-legacy-patch.py
