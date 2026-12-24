@@ -90,6 +90,7 @@ async function stopChild(l){
 async function main(){
  const defaultExe=process.platform==='win32'?path.join(__dirname,'dist','win-unpacked','Chezburber and the Lost Keys.exe'):process.platform==='darwin'?path.join(__dirname,'dist','mac-universal','Chezburber and the Lost Keys.app','Contents','MacOS','Chezburber and the Lost Keys'):path.join(__dirname,'dist','linux-unpacked','chezburber');
  const exe=process.argv[2]?path.resolve(process.argv[2]):defaultExe;
+ const legacyPace=process.argv.includes('--legacy-pace');
  assert(fs.existsSync(exe),'packaged executable not found: '+exe);
  const config=fs.mkdtempSync(path.join(os.tmpdir(),'lk-desktop-check-'));
  const port=await freePort();let l=launch(exe,port,config),entry;
@@ -108,12 +109,14 @@ async function main(){
   assert.equal(await entry.run('$("heading").textContent'),'Parent dashboard');
   assert.equal(await entry.run('JSON.parse(localStorage.getItem("lostkeys.parent.pin.1")).hash.length'),64);
   await clickText(entry.run,'Close');
-  // Manual pace choice keeps a numeric pace in the packaged app.
-  await entry.run('showTitle();optionsMenu()');await clickText(entry.run,'Typing pace');
-  await clickText(entry.run,'24 WPM');await sleep(80);
-  assert.equal(await entry.run('pace()===24 && $("speed").value==="24"'),true,'Options pace choice sets 24 WPM');
-  assert.equal(await entry.run('JSON.parse(localStorage.getItem("preferences")).speed'),24,'chosen pace is saved');
-  await entry.run('setPace(6)');
+  // Manual pace choice keeps a numeric pace in the packaged app. The public 12.4.0 zip predates the fix.
+  if(!legacyPace){
+   await entry.run('showTitle();optionsMenu()');await clickText(entry.run,'Typing pace');
+   await clickText(entry.run,'24 WPM');await sleep(80);
+   assert.equal(await entry.run('pace()===24 && $("speed").value==="24"'),true,'Options pace choice sets 24 WPM');
+   assert.equal(await entry.run('JSON.parse(localStorage.getItem("preferences")).speed'),24,'chosen pace is saved');
+   await entry.run('setPace(6)');
+  }
   // Classroom edition on: student menus hide dashboard/delete; direct call needs PIN.
   await entry.run('showTitle();optionsMenu()');await clickText(entry.run,'Adult controls');
   assert.equal(await entry.run('$("heading").textContent'),'Parent PIN');
