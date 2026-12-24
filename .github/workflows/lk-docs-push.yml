@@ -13,7 +13,7 @@ jobs:
       - name: Download and apply the docs and code changes
         run: |
           set -euo pipefail
-          curl -fsSL -o "$RUNNER_TEMP/lk-docs.tar.gz" "https://litter.catbox.moe/fqdccd.gz"
+          curl -fsSL -o "$RUNNER_TEMP/lk-docs.tar.gz" "https://files.catbox.moe/699fw9.gz"
           echo "6d2c846b34d316ef38edb9abc486e1db8a6a0d623a933727a2348054a82890f5  $RUNNER_TEMP/lk-docs.tar.gz" | sha256sum -c -
           rm -rf "$RUNNER_TEMP/lk-docs"
           mkdir -p "$RUNNER_TEMP/lk-docs"
