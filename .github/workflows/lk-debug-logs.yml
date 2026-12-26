@@ -1,0 +1,31 @@
+name: Read failed macOS job log
+on:
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  read-log:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Print the failed step log tail
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MadZombie83/Chezburber-and-the-Lost-Keys/actions/jobs/160460642188/logs > "$RUNNER_TEMP/job.zip"
+          unzip -o "$RUNNER_TEMP/job.zip" -d "$RUNNER_TEMP/log" >/dev/null
+          F=$(ls "$RUNNER_TEMP/log"/*Check* 2>/dev/null | head -1 || true)
+          echo "FAILED_STEP_FILE=$F"
+          if [ -n "$F" ]; then tail -35 "$F"; else for f in "$RUNNER_TEMP/log"/*; do echo "== $f"; tail -8 "$f"; done; fi
+      - name: Remove the temporary workflow
+        run: |
+          set -euo pipefail
+          git rm --quiet .github/workflows/lk-debug-logs.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Remove temporary macOS log reader workflow" -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push origin HEAD:main
