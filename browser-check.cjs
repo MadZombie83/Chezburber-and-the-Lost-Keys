@@ -47,14 +47,24 @@ async function main(){
   const enter=async()=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',text:'\r',unmodifiedText:'\r',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13})};
   const esc=async()=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27,nativeVirtualKeyCode:27});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27,nativeVirtualKeyCode:27})};
   const clickText=async(text,where='#opts')=>run(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(where)}+' button')].find(x=>x.textContent.trim().startsWith(${JSON.stringify(text)}));if(!b)throw Error('button not found: '+${JSON.stringify(text)});b.click();return true})()`);
+  const clickSelector=async sel=>{
+   const pt=await run(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2),w:r.width,h:r.height,sw:document.documentElement.scrollWidth,iw:innerWidth,ih:innerHeight}})()`);
+   assert(pt&&pt.w>=44&&pt.h>=44,sel+' is visible with a 44px target: '+JSON.stringify(pt));
+   assert(pt.x>=0&&pt.y>=0&&pt.x<=pt.iw&&pt.y<=pt.ih+1,sel+' center is inside the window: '+JSON.stringify(pt));
+   await send('Input.dispatchMouseEvent',{type:'mousePressed',x:pt.x,y:pt.y,button:'left',clickCount:1});
+   await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:pt.x,y:pt.y,button:'left',clickCount:1});
+   await wait(80);
+  };
   const fill=async(sel,values)=>{await run(`(()=>{const f=document.querySelector(${JSON.stringify(sel)});${JSON.stringify(values)}.forEach((v,i)=>{f.querySelectorAll('input')[i].value=v});f.querySelector('input').focus();return true})()`)};
   const reload=async()=>{await send('Page.reload');await wait(550)};
   await send('Page.enable');await send('Runtime.enable');await send('Log.enable');await send('Network.enable');
   const url=pathToFileURL(path.join(__dirname,'LostKeys.html')).href;
   await send('Page.navigate',{url});await wait(600);
   await viewport(1280,720);
-  assert.equal(await run('titleOpen && !$("titleScreen").hidden && $("titleMenu").children.length===5'),true,'title page ready');
-  assert.equal(await run(`(()=>{const m=$('titleMenu');return m.children[0].className==='play'&&m.children[0].textContent.startsWith('▶ Play')&&m.children[1].disabled===true&&m.children[1].textContent.includes('Finish your first route to explore')&&!m.children[0].textContent.includes('WPM')})()`),true,'fresh title has one Play door, greyed Explore and no WPM');
+  assert.equal(await run('titleOpen && !$("titleScreen").hidden && $("titleMenu").children.length===4'),true,'title page ready');
+  assert.equal(await run(`(()=>{const m=$('titleMenu');return m.children[0].className==='play'&&m.children[0].textContent.startsWith('▶ Play')&&m.children[1].disabled===true&&m.children[1].textContent.includes('Finish your first route to explore')&&!m.children[0].textContent.includes('WPM')&&![...m.children].some(b=>b.textContent.trim()==='Options')})()`),true,'fresh title has one Play door, greyed Explore, no WPM and no mini Options');
+  assert.equal(await run(`(()=>{const b=$('titleOptions'),s=b.querySelector('svg'),r=b.getBoundingClientRect(),lab=b.querySelector('.gearLabel');return b.getAttribute('aria-label')==='Options'&&b.title==='Options'&&!!s&&s.tagName.toLowerCase()==='svg'&&s.getAttribute('aria-hidden')==='true'&&r.width>=44&&r.height>=44&&getComputedStyle(lab).display!=='none'&&!b.textContent.includes('\u2699')})()`),true,'title corner Options gear has inline SVG, label, aria-label, tooltip and 44px target');
+  assert.equal(await run('document.querySelector("#titleScreen button:not([disabled])")===$("titleMenu").children[0] && [...document.querySelectorAll("#titleScreen button:not([disabled])")].at(-1)===$("titleOptions")'),true,'title Tab order puts Play first and the corner gear last');
   // Helper: check dialog fits and every button can be scrolled into view; catches new overflow and clipping.
   const auditDialog=async(label)=>{
    const bad=await run(`(()=>{
@@ -80,6 +90,9 @@ async function main(){
    const over=await run(`(()=>{const s=$('titleScreen');return {sw:document.documentElement.scrollWidth,iw:innerWidth,tsw:s.scrollWidth,tcw:s.clientWidth,menu:document.querySelector('#titleMenu').getBoundingClientRect().toJSON(),first:$('titleMenu').children[0].getBoundingClientRect().toJSON()}})()`);
    assert(over.sw<=over.iw+1,`title page horizontal overflow at ${w}x${h}: ${over.sw}`);
    assert(over.first.top>=-1&&over.first.bottom<=h+1,`title Play visible at ${w}x${h}: ${JSON.stringify(over.first)}`);
+   const gear=await run(`(()=>{const b=$('titleOptions'),r=b.getBoundingClientRect(),lab=b.querySelector('.gearLabel');return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height,label:getComputedStyle(lab).display}})()`);
+   assert(gear.w>=44&&gear.h>=44&&gear.l>=0&&gear.t>=0&&gear.r<=w+1&&gear.b<=h+1,`title Options gear fits ${w}x${h}: ${JSON.stringify(gear)}`);
+   assert.equal(gear.label==='none',w<=640,`title Options gear label visibility at ${w}x${h}: ${gear.label}`);
    await run('optionsMenu()');await auditDialog('Options');await run('$("panel").close()');
    await run('map()');await auditDialog('Lessons map');await run('$("panel").close()');
    await run('tutor.menu()');await auditDialog('Practice menu');await run('$("panel").close()');
@@ -92,10 +105,74 @@ async function main(){
    await run('showTitle();optionsMenu()');await auditDialog('Title Options');await run('$("panel").close()');
   }
   console.log('Pass: title, options, lessons, practice menu, report, rewards, crew, workshop, kingdom and posture film fit all 7 window sizes');
+  // 1b. Options gear: title corner, header order and crowding, mid-lesson, mid-run clock freeze and pause entry.
+  const headerSizes=[[641,700],[640,700],[640,561],[640,400],[568,360],[390,800],[760,390],[760,520],[900,500],[1024,600],[1280,600],[1366,560],[1920,1080]];
+  await run('reset(true,0)');
+  for(const [w,h] of headerSizes){
+   await viewport(w,h);
+   const hl=await run(`(()=>{
+    const nav=document.querySelector('header nav'),b=$('options'),id=document.querySelector('header .identity');
+    const R=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height}};
+    const btns=[...nav.children].map(x=>({id:x.id,...R(x)}));
+    const overlap=(a,c)=>!(a.r<=c.l+0.5||a.l>=c.r-0.5||a.b<=c.t+0.5||a.t>=c.b-0.5);
+    const navR=R(nav),idR=R(id),br=R(b),sr=R(b.querySelector('svg'));
+    return {ids:btns.map(x=>x.id),btnOverlap:btns.some((a,i)=>btns.some((c,j)=>j>i&&overlap(a,c))),idNavOverlap:overlap(idR,navR),navL:navR.l,navR:navR.r,idL:idR.l,idR:idR.r,b:br,svg:{w:sr.w,h:sr.h},label:getComputedStyle(b.querySelector('.gearLabel')).display,aria:b.getAttribute('aria-label'),title:b.title,hasSvg:!!b.querySelector('svg'),sw:document.documentElement.scrollWidth,iw:innerWidth,hdr:R(document.querySelector('header'))};
+   })()`);
+   assert.deepEqual(hl.ids,['crew','map','music','options','pause'],`header order at ${w}x${h}`);
+   assert.equal(hl.hasSvg&&hl.aria==='Options'&&hl.title==='Options',true,`header Options gear SVG/aria/tooltip at ${w}x${h}`);
+   assert(hl.b.w>=44&&hl.b.h>=44&&hl.svg.w>0&&hl.svg.h>0,`header Options gear target at ${w}x${h}: ${JSON.stringify(hl)}`);
+   assert.equal(hl.label==='none',w<=640,`header Options label visibility at ${w}x${h}: ${hl.label}`);
+   if(w<=640)assert.equal(Math.round(hl.b.w),44,`header Options gear is icon-only 44px wide at ${w}x${h}: ${hl.b.w}`);
+   assert.equal(hl.btnOverlap,false,`header nav buttons do not overlap at ${w}x${h}`);
+   assert.equal(hl.idNavOverlap,false,`header logo does not overlap nav at ${w}x${h}: ${JSON.stringify({id:[hl.idL,hl.idR],nav:[hl.navL,hl.navR]})}`);
+   assert(hl.navL>=-1&&hl.navR<=w+1&&hl.sw<=hl.iw+1,`header fits horizontally at ${w}x${h}: ${JSON.stringify({navL:hl.navL,navR:hl.navR,sw:hl.sw,iw:hl.iw})}`);
+   assert(hl.hdr.b<=h+1,`header is inside the window at ${w}x${h}`);
+  }
+  // Real mouse click reaches the title corner gear.
+  await viewport(1280,720);
+  await run('showTitle()');await wait(80);
+  assert.equal(await run('titleOpen && !$("titleScreen").hidden'),true,'title shown for gear check');
+  await clickSelector('#titleOptions');
+  assert.equal(await run('$("panel").open && $("heading").textContent==="Options"'),true,'title gear opens Options');
+  await esc();await wait(100);
+  assert.equal(await run('$("panel").open===false && titleOpen'),true,'Escape closes Options and stays on title');
+  // Mid-lesson header gear.
+  await run('reset(true,0)');await wait(80);
+  assert.equal(await run('!titleOpen && training && step===0'),true,'typing school shown for header gear');
+  await clickSelector('#options');
+  assert.equal(await run('$("panel").open && $("heading").textContent==="Options"'),true,'header gear opens Options mid-lesson');
+  await esc();await wait(100);
+  assert.equal(await run('$("panel").open===false && !titleOpen && training && step===0'),true,'Escape closes Options back to the lesson');
+  // Pause dialog has an Options entry and it opens Options.
+  await run('pause()');await wait(80);
+  assert.equal(await run('$("heading").textContent'),'Trail paused');
+  assert.equal(await run('[...$("opts").children].some(b=>b.textContent.trim()==="Options")'),true,'pause dialog has Options');
+  await clickText('Options');await wait(60);
+  assert.equal(await run('$("panel").open && $("heading").textContent==="Options"'),true,'pause dialog Options opens Options');
+  await esc();await wait(100);
+  assert.equal(await run('$("panel").open===false'),true,'Escape closes pause Options');
+  // Mid-run: the header gear opens Options and freezes the trail clock like pause.
+  await run('$("speed").value="6";chapter(0);advanceScene(true);tick(last+3100);last=performance.now()');
+  await wait(220);
+  const runBefore=await run('({mode,elapsed,t,titleOpen,open:$("panel").open})');
+  assert.equal(runBefore.mode,'run','trail run active for freeze check');
+  assert(runBefore.elapsed>0&&!runBefore.open&&!runBefore.titleOpen,'trail run moving before Options: '+JSON.stringify(runBefore));
+  await clickSelector('#options');
+  assert.equal(await run('$("panel").open && $("heading").textContent==="Options"'),true,'header gear opens Options mid-run');
+  const frozenStart=await run('({elapsed,t,scroll})');
+  await wait(320);
+  const frozenEnd=await run('({elapsed,t,scroll})');
+  assert.deepEqual(frozenEnd,frozenStart,'Options from the header freezes the trail clock like pause: '+JSON.stringify({frozenStart,frozenEnd}));
+  await esc();await wait(220);
+  const resumed=await run('({open:$("panel").open,mode,elapsed,t})');
+  assert.equal(resumed.open,false,'Escape closes Options mid-run');
+  assert(resumed.elapsed>frozenEnd.elapsed&&resumed.t>frozenEnd.t,'closing Options resumes the trail clock: '+JSON.stringify({frozenEnd,resumed}));
+  await run('showTitle()');await wait(80);
+  console.log('Pass: Options gear on title corner, in-game header and pause opens grouped Options; mid-run Options freezes the trail clock; header fits 640px and short-height sizes');
   // 2. Clean profile: PIN setup, validation, cancel, keyboard Enter, dashboard gate and wrong PIN.
   await viewport(1280,720);
   await run('localStorage.clear()');await reload();
-  await clickText('Options','#titleMenu');await clickText('Parent dashboard');
+  await clickSelector('#titleOptions');await clickText('Parent dashboard');
   assert.equal(await run('$("heading").textContent'),'Create a parent PIN');
   assert.equal(await run('document.activeElement===document.querySelector("#opts form input")'),true,'PIN box focused');
   assert.equal(await run('$("opts").querySelectorAll("input").length'),2);
@@ -108,7 +185,7 @@ async function main(){
   await run('localStorage.setItem("unrelated","keep")');
   await clickText('Cancel');assert.equal(await run('$("panel").open'),false);
   assert.equal(await run('localStorage.getItem("lostkeys.parent.pin.1")'),null,'cancel stores no PIN');
-  await clickText('Options','#titleMenu');await clickText('Parent dashboard');
+  await clickSelector('#titleOptions');await clickText('Parent dashboard');
   await fill('#opts form',['2468','2468']);await enter();
   assert.equal(await run('$("heading").textContent'),'Parent dashboard');
   assert.equal(await run('localStorage.getItem("lostkeys.parent.pin.1").includes("2468")'),false,'PIN not plain text');
@@ -137,7 +214,10 @@ async function main(){
   await run(`(()=>{const dir={active:'original',list:[{id:'original',name:'Alex'},{id:'pkid',name:'Sam'}]};const save=(k,v)=>{try{return localStorage.getItem(k)}catch{return null}};localStorage.setItem('lostkeys.original.tutor.1',save('tutor.1')||JSON.stringify({keys:{},pairs:{},history:[],next:1,best:{0:90},seconds:20}));localStorage.setItem('lostkeys.original.lostkeys1',save('lostkeys1')||JSON.stringify({0:90}));localStorage.setItem('lostkeys.players.1',JSON.stringify(dir));localStorage.setItem('lostkeys.pkid.tutor.1',JSON.stringify({keys:{},pairs:{},history:[],next:1,best:{0:95},seconds:30}));localStorage.setItem('lostkeys.pkid.lostkeys1',JSON.stringify({0:95}));})()`);
   await reload();
   assert.equal(await run('document.querySelector("#titleScreen").hidden'),false);
-  await clickText('Options','#titleMenu');await clickText('Parent dashboard');await fill('#opts form',['2468']);await enter();
+  assert.equal(await run('$("panel").open && $("heading").textContent==="Who’s playing?"'),true,'two profiles open the player chooser at boot');
+  await clickText('Back to game');await wait(80);
+  assert.equal(await run('$("panel").open===false && titleOpen'),true,'Back to game returns to the title');
+  await clickSelector('#titleOptions');await clickText('Parent dashboard');await fill('#opts form',['2468']);await enter();
   assert.equal(await run('$("heading").textContent'),'Parent dashboard');
   const dashText=await run(`$('opts').textContent`);
   assert(dashText.includes('Alex')&&dashText.includes('Sam'),'both players listed');
@@ -299,7 +379,7 @@ async function main(){
   const remote=requests.filter(u=>!u.startsWith('file:')&&!u.startsWith('data:')&&!u.startsWith('blob:')&&!u.startsWith('devtools:'));
   assert.equal(remote.length,0,'no network requests: '+remote.slice(0,5).join(', '));
   assert.equal(errors.length,0,'no page errors: '+errors.slice(0,8).join(' | '));
-  console.log('Pass: no external network requests, no page errors, browser stress stable; layout and visual checks passed at 7 window sizes');
+  console.log('Pass: no external network requests, no page errors, browser stress stable; layout, gear and visual checks passed at all window sizes');
   return 0
  }catch(e){console.error('Browser check failed:',e&&e.stack||e);if(errors.length)console.error('Page errors:',errors.slice(0,10));return 1}
  finally{try{ws&&ws.close()}catch{};try{child.kill('SIGKILL')}catch{};await sleep(120);try{fs.rmSync(dir,{recursive:true,force:true})}catch{}}

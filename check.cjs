@@ -22,6 +22,16 @@ assert(toastAt>html.indexOf('<header>')&&toastAt<html.indexOf('<nav>'),'the dail
 assert(!/#toast\{[^}]*position:fixed/.test(html),'the daily reward message is not fixed across the footer buttons');
 assert(html.includes('header>.identity,header>nav{flex:none}'),'the header logo and menu keep their size while the reward message sits between them');
 assert(html.includes('section:has(#toast:not([hidden])) #banner{visibility:hidden}'),'the reward message hides the scene banner instead of overlapping it');
+// Settings gear: header order, inline SVG, text label, tooltip, 44px target, icon-only below 640px and title corner gear.
+const navHtml=html.match(/<header>[\s\S]*?<nav>([\s\S]*?)<\/nav>/)[1];
+assert(navHtml.indexOf('id="crew"')<navHtml.indexOf('id="map"')&&navHtml.indexOf('id="map"')<navHtml.indexOf('id="music"')&&navHtml.indexOf('id="music"')<navHtml.indexOf('id="options"')&&navHtml.indexOf('id="options"')<navHtml.indexOf('id="pause"'),'header order is Crew, Lessons, music, Options gear and Pause');
+assert(/<button id="options" class="gearBtn" aria-label="Options" title="Options">[\s\S]*?<svg[\s\S]*?<\/svg>[\s\S]*?<span class="gearLabel">Options<\/span><\/button>/.test(navHtml),'header Options gear has inline SVG, text label, aria-label and tooltip');
+assert(/<div class="titlePanel">[\s\S]*?<div id="titleMenu"><\/div>[\s\S]*?<button id="titleOptions" class="gearBtn titleGear" aria-label="Options" title="Options">[\s\S]*?<svg[\s\S]*?<\/svg>[\s\S]*?<span class="gearLabel">Options<\/span><\/button>/.test(html),'title panel corner Options gear matches the header gear');
+assert(html.indexOf('id="titleMenu"')<html.indexOf('id="titleOptions"'),'title gear comes after the title menu so Tab reaches Play first');
+assert(!html.includes('\u2699'),'the gear icon is inline SVG, not the gear emoji');
+assert(html.includes('.gearBtn{display:inline-flex')&&html.includes('min-width:44px;min-height:44px'),'gear button has at least a 44px target');
+assert(html.includes('.gearBtn .gearLabel{display:none}.gearBtn{width:44px;padding:7px}'),'gear button shows its text label on wide screens and is icon-only below 640px');
+assert(html.includes('.optGroup{'),'Options group headings style exists');
 const game=html.split('<script>').slice(1).map(v=>v.split('</script>')[0]).join('\n');
 vm.runInNewContext(game+`
 aud=false; world();board();
@@ -33,7 +43,10 @@ map();$('opts').children[0].onclick();$('opts').children[0].onclick();assert(tra
 showTitle();
 // Title page and menu open first, close on a choice, and reopen from the pause menu.
 assert(titleOpen&&$('titleScreen').hidden===false&&$('game').hidden===true);
-assert.equal($('titleMenu').children.length,5);
+assert.equal($('titleMenu').children.length,4);
+assert(!$('titleMenu').children.some(b=>b.textContent==='Options'),'no Options mini button in the title menu');
+assert.equal($('titleOptions').onclick,optionsMenu,'title corner gear opens Options');
+assert.equal($('options').onclick,optionsMenu,'header gear opens Options');
 const playBtn=$('titleMenu').children[0],expBtn=$('titleMenu').children[1];
 assert(playBtn.className==='play'&&playBtn.textContent.startsWith('▶ Play'),'big primary Play button');
 assert(playBtn.children[0].textContent.includes('Start typing school')&&playBtn.children[0].textContent.includes('Gearworks')&&playBtn.children[0].textContent.includes('Beginner')&&!playBtn.textContent.includes('WPM'),playBtn.textContent);
@@ -45,14 +58,17 @@ playBtn.onclick();assert(titleOpen&&$('panel').open&&$('panel').className==='coa
 assert.equal($('heading').textContent,'Typing tutorial · Posture & hand placement');
 assert.equal($('opts').children[0].textContent,'Start typing school');assert($('opts').children[0].children[0].textContent.includes('Chapter 2'));
 $('opts').children[0].onclick();assert(!titleOpen&&$('titleScreen').hidden&&!$('game').hidden&&training&&step===0&&!playing);
-reset(false,1);pause();assert($('opts').children.some(b=>b.textContent==='Main menu'));
-$('opts').children.find(b=>b.textContent==='Main menu').onclick();assert(titleOpen&&!$('titleScreen').hidden&&$('game').hidden);
+reset(false,1);pause();assert($('opts').children.some(b=>b.textContent==='Options'),'pause dialog has Options');assert($('opts').children.some(b=>b.textContent==='Main menu'));
+$('opts').children.find(b=>b.textContent==='Options').onclick();assert($('panel').open&&$('heading').textContent==='Options','pause dialog Options opens Options');
+$('panel').close();pause();$('opts').children.find(b=>b.textContent==='Main menu').onclick();assert(titleOpen&&!$('titleScreen').hidden&&$('game').hidden);
 assert($('titleMenu').children[0].children[0].textContent.includes('Start typing school'));
 $('titleMenu').children[0].onclick();assert(titleOpen&&$('panel').className==='coaching'&&$('opts').children[0].textContent==='Start typing school');
 $('opts').children[0].onclick();assert(!titleOpen&&$('titleScreen').hidden&&training&&step===0);
 // Options and About open from the title page and keep the title page underneath.
-showTitle();$('titleMenu').children.find(b=>b.textContent==='Options').onclick();
+showTitle();$('titleOptions').onclick();
 assert($('panel').open&&$('heading').textContent==='Options');
+const optLabels=$('opts').children.map(b=>b.onclick?b.textContent:'['+b.textContent+']');
+assert.deepEqual(optLabels,['[Settings]','Music & sound','Typing pace','Letter-friendly font','Left-handed finger guide','Adult controls','[Destinations]','Rewards & wardrobe','Typing tutorial','Posture & hand placement','Lessons & routes','Builder’s Workshop','Sibling Race','Change runner','Parent dashboard','Delete player or saved data','Exit game'],'Options groups settings first, then destinations');
 for(const label of ['Music & sound','Rewards & wardrobe','Typing tutorial','Posture & hand placement','Lessons & routes','Builder’s Workshop','Change runner','Exit game'])assert($('opts').children.some(b=>b.textContent.startsWith(label)));
 $('panel').close();$('titleMenu').children.find(b=>b.textContent==='About').onclick();
 assert($('panel').open&&$('heading').textContent.startsWith('About'));$('panel').close();
@@ -138,6 +154,13 @@ for(let speed of [6,12,18,24,36,48]){
  $('speed').value=speed;reset();tick(last+3001);pause();assert($('opts').children.some(b=>b.textContent==='Exit game'));tick(last+20000);assert.equal(scroll,0);$('panel').close();
  tick(last+48000/speed+5);assert.equal(mode,'end');assert($('heading').textContent.includes('caught'));$('panel').close()
 }
+// Header gear is reachable mid-lesson and mid-run; Options freezes the trail clock like pause.
+reset(true,0);assert(!titleOpen&&training);$('options').onclick();assert($('panel').open&&$('heading').textContent==='Options','header gear opens Options mid-lesson');$('panel').close();
+reset(false,1);tick(last+3001);assert.equal(mode,'run');press(key());tick(last+1500);
+const gearBefore=JSON.stringify({elapsed,scroll,t});
+$('options').onclick();assert($('panel').open&&$('heading').textContent==='Options','header gear opens Options mid-run');
+tick(last+20000);assert.equal(JSON.stringify({elapsed,scroll,t}),gearBefore,'opening Options from the header freezes the trail clock like pause');
+$('panel').close();tick(last+500);assert(JSON.stringify({elapsed,scroll,t})!==gearBefore,'closing Options resumes the run');
 // A full 344 keys in 119s is under the 35 WPM goal even though it rounds to 35.
 build(2,120);for(const k of text().slice(0,-1))press(k);
 tick(last+(119-elapsed)*1000);press('.');
@@ -150,7 +173,7 @@ for(let i=0;i<3;i++){
  tick(last+10000);assert.equal(elapsed,0);
  press(text()[0].toLowerCase());assert.equal(n,0);assert(job.started);
  press(text()[0]);assert.equal(n,1);assert(placed()>0);
- tick(last+10000);pause();assert($('opts').children.some(b=>b.textContent==='Exit game'));assert($('opts').children.some(b=>b.textContent==='Resume'));tick(last+60000);assert.equal(elapsed,10);$('panel').close();
+ tick(last+10000);pause();assert($('opts').children.some(b=>b.textContent==='Exit game'));assert($('opts').children.some(b=>b.textContent==='Resume'));assert($('opts').children.some(b=>b.textContent==='Options'),'workshop pause has Options');tick(last+60000);assert.equal(elapsed,10);$('panel').close();
  tick(last+50100);assert(job.failed);assert.equal(elapsed,job.deadline);assert.equal(job.score.keys,1);
  $('panel').close();const locked=JSON.stringify(job.score);
  for(const k of text().slice(1))press(k);
@@ -1102,7 +1125,7 @@ console.log('Pass: delete players, reset single player data, erase all saved dat
  assert(N.run(`training&&step===6&&tutor.session()&&tutor.session().index===0`));
  // Starting Today's practice from the title Options path also leaves the title and shows the game.
  const T=m2boot({}, {Date:fakeDate(fixedDate)});
- T.run(`showTitle();$('titleMenu').children.find(b=>String(b.textContent)==='Options').onclick()`);
+ T.run(`showTitle();$('titleOptions').onclick()`);
  T.run(`$('opts').children.find(b=>String(b.textContent).startsWith('Lessons & routes')).onclick()`);
  assert.equal(T.nodes.heading.textContent,'Lost Keys • 0 / 6');
  T.run(`$('opts').children.find(b=>String(b.textContent).startsWith('Practice with Chezburber')).onclick()`);
@@ -1302,7 +1325,7 @@ console.log('Pass: Today practice warm-up, lesson and review, title, Continue, m
  assert.equal(s2.left.attempts,sl.attempts);assert.equal(s2.right.attempts,sr.attempts,'Space does nothing for both racers');
  G.run(`const beforePause=race.snapshot();pause()`);
  assert.equal(G.nodes.heading.textContent,'Race paused');
- assert.deepEqual(G.nodes.opts.children.map(b=>b.textContent),['Resume','Restart race','New race','Main menu','Exit game']);
+ assert.deepEqual(G.nodes.opts.children.map(b=>b.textContent),['Resume','Options','Restart race','New race','Main menu','Exit game']);
  G.run(`race.tick(5)`);
  const paused=G.run(`race.snapshot()`);
  assert.equal(paused.clock,G.run(`beforePause.clock`),'pause freezes the race clock');
@@ -1405,7 +1428,7 @@ console.log('Pass: Today practice warm-up, lesson and review, title, Continue, m
  const stub=ctx=>{ctx.run(`$('coach').play=()=>{globalThis.__playing=true;return Promise.resolve()};$('coach').pause=()=>globalThis.__playing=false`);return ctx};
  const F=stub(m2boot());
  F.run(`showTitle()`);
- assert.equal(F.nodes.titleMenu.children.length,5,'five title buttons: Play, Explore and the utility row');
+ assert.equal(F.nodes.titleMenu.children.length,4,'four title buttons: Play, Explore, Players and About');
  const fp=F.nodes.titleMenu.children[0],fe=F.nodes.titleMenu.children[1];
  assert.equal(fp.className,'play','Play is the dominant button');
  assert.equal(fp.textContent,'▶ Play');
@@ -1416,8 +1439,9 @@ console.log('Pass: Today practice warm-up, lesson and review, title, Continue, m
  assert(txtOf(fe).includes('Finish your first route to explore'),txtOf(fe));
  assert(!txtOf(fe).includes('Keycap Kingdom'));
  assert(F.nodes.titleMenu.children[2].textContent.includes('Players'));
- assert.equal(F.nodes.titleMenu.children[3].textContent,'Options');
- assert.equal(F.nodes.titleMenu.children[4].textContent,'About');
+ assert.equal(F.nodes.titleMenu.children[3].textContent,'About');
+ assert(!F.nodes.titleMenu.children.some(b=>b.textContent==='Options'),'the title menu has no Options mini button');
+ assert(F.nodes.titleOptions&&typeof F.nodes.titleOptions.onclick==='function','the title panel corner gear is wired to Options');
  // Fresh Play opens the guided tutorial film as chapter 1 and Back to title returns to the title.
  fp.onclick();
  assert(F.run(`titleOpen&&$('panel').open&&$('panel').className==='coaching'&&__playing`));
@@ -1427,24 +1451,27 @@ console.log('Pass: Today practice warm-up, lesson and review, title, Continue, m
  F.nodes.opts.children[1].onclick();
  assert(F.run(`titleOpen&&!$('panel').open&&!__playing&&$('titleScreen').hidden===false`));
  // Two clicks from the title reach Typing tutorial, the posture film and Lessons map; one click reaches Players and About.
- F.run(`showTitle();$('titleMenu').children[3].onclick()`);
+ F.run(`showTitle();$('titleOptions').onclick()`);
  assert.equal(F.nodes.heading.textContent,'Options');
+ assert.equal(F.nodes.opts.children[0].textContent,'Settings');
+ assert.equal(F.nodes.opts.children[6].textContent,'Destinations');
+ assert.equal(F.nodes.opts.children.at(-1).textContent,'Exit game');
  assert(F.nodes.opts.children.some(b=>b.textContent==='Typing tutorial'));
  assert(F.nodes.opts.children.some(b=>b.textContent.startsWith('Posture & hand placement')));
  assert(!F.nodes.opts.children.some(b=>b.textContent==='Keycap Kingdom'),'fresh Options has no Keycap Kingdom shortcut');
  F.nodes.opts.children.find(b=>b.textContent==='Typing tutorial').onclick();
  assert(F.run(`!titleOpen&&training&&step===0&&$('titleScreen').hidden&&!$('game').hidden`),'Options then Typing tutorial starts typing school');
- F.run(`showTitle();$('titleMenu').children[3].onclick()`);
+ F.run(`showTitle();$('titleOptions').onclick()`);
  F.nodes.opts.children.find(b=>b.textContent.startsWith('Posture & hand placement')).onclick();
  assert(F.run(`titleOpen&&$('panel').open&&$('panel').className==='coaching'&&__playing`),'Options then posture film opens over the title');
  assert.equal(F.nodes.heading.textContent,'Posture & hand placement');
  assert.equal(F.nodes.opts.children[1].textContent,'Back');
  F.nodes.opts.children[1].onclick();
  assert(F.run(`titleOpen&&!$('panel').open&&!__playing`),'Back from the posture film returns to the title');
- F.run(`showTitle();$('titleMenu').children[3].onclick()`);
+ F.run(`showTitle();$('titleOptions').onclick()`);
  F.nodes.opts.children.find(b=>b.textContent==='Lessons & routes').onclick();
  assert.equal(F.nodes.heading.textContent,'Lost Keys • 0 / 6','Options then Lessons reaches the map');
- F.run(`$('panel').close();showTitle();$('titleMenu').children[4].onclick()`);
+ F.run(`$('panel').close();showTitle();$('titleMenu').children[3].onclick()`);
  assert(F.nodes.heading.textContent.startsWith('About'));
  F.run(`$('panel').close();showTitle();$('titleMenu').children[2].onclick()`);
  assert(F.run(`$('panel').open`),'Players opens from the title in one click');

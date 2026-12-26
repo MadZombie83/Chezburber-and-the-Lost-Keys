@@ -100,10 +100,18 @@ async function main(){
   await sleep(300);
   assert.equal(await entry.run('location.protocol'),'file:');
   assert.equal(await entry.run('typeof window.chezburberDesktop==="object" && typeof window.chezburberDesktop.printCertificate==="function" && typeof window.chezburberDesktop.saveCertificatePdf==="function"'),true,'desktop bridge exposed');
-  assert.equal(await entry.run('titleOpen && !$("titleScreen").hidden && $("titleMenu").children.length===5'),true,'title page ready');
+  assert.equal(await entry.run('titleOpen && !$("titleScreen").hidden && $("titleMenu").children.length==='+(legacyPace?5:4)),true,'title page ready');
+  if(!legacyPace){
+   assert.equal(await entry.run(`(()=>{const m=$('titleMenu'),b=$('titleOptions'),s=b.querySelector('svg'),r=b.getBoundingClientRect();return ![...m.children].some(x=>x.textContent.trim()==='Options')&&b.getAttribute('aria-label')==='Options'&&b.title==='Options'&&!!s&&r.width>=44&&r.height>=44})()`),true,'title corner Options gear replaces the mini Options button');
+  }
   if(shots)await entry.send('Page.captureScreenshot',{format:'png'}).then(r=>fs.writeFileSync(path.join(shots,'lk-desktop-title-check.png'),Buffer.from(r.data,'base64'))).catch(()=>{});
   // PIN setup and first gate.
-  await clickText(entry.run,'Options','#titleMenu');await clickText(entry.run,'Parent dashboard');
+  const openTitleOptions=async()=>{
+   if(legacyPace)await clickText(entry.run,'Options','#titleMenu');
+   else await entry.run('$("titleOptions").click()');
+   await sleep(80);
+  };
+  await openTitleOptions();await clickText(entry.run,'Parent dashboard');
   assert.equal(await entry.run('$("heading").textContent'),'Create a parent PIN');
   await fill(entry.run,['2468','2468']);await enter(entry.send);
   assert.equal(await entry.run('$("heading").textContent'),'Parent dashboard');
@@ -161,6 +169,13 @@ async function main(){
   // Play a few keys in Typing school with the debug keyboard path.
   await entry.run('reset(true,0)');
   await entry.send('Page.bringToFront');
+  // New builds put an Options gear in the in-game header; the public 12.4.0 zip predates it.
+  if(!legacyPace){
+   assert.equal(await entry.run(`(()=>{const nav=document.querySelector('header nav'),b=$('options'),s=b.querySelector('svg'),r=b.getBoundingClientRect();return [...nav.children].map(x=>x.id).join(',')==='crew,map,music,options,pause'&&b.getAttribute('aria-label')==='Options'&&b.title==='Options'&&!!s&&r.width>=44&&r.height>=44&&!titleOpen&&$('titleScreen').hidden})()`),true,'in-game header Options gear');
+   await entry.run('$("options").click()');await sleep(80);
+   assert.equal(await entry.run('$("panel").open && $("heading").textContent==="Options"'),true,'header gear opens Options mid-lesson');
+   await entry.run('$("panel").close()');
+  }
   const firstStep=await entry.run('text()');
   for(const ch of firstStep){
    const vk=ch.toUpperCase().charCodeAt(0);

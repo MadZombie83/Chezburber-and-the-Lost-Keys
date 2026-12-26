@@ -127,7 +127,7 @@ function typeBlock(k){
 function buildPause(){
  if(job.failed)return failedMenu();
  dialog('Construction paused','Your time and blocks are safe while this menu is open.',[
- ['Resume',back],['Restart',()=>build(job.i,job.limit||120)],['Other builds',workshop],['Typing school',()=>reset(true,0)],['Exit game',exitGame]])
+ ['Resume',back],['Options',optionsMenu],['Restart',()=>build(job.i,job.limit||120)],['Other builds',workshop],['Typing school',()=>reset(true,0)],['Exit game',exitGame]])
 }
 function blueprint(id){
  const list=[],points=new Map();

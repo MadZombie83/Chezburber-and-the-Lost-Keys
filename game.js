@@ -111,6 +111,7 @@ function dialog(title,copy,items){
  const sc=$('statCard');if(sc){sc.replaceChildren();sc.hidden=true}
  let primary=null;
  for(let [label,fn,note] of items){
+ if(!fn){const h=document.createElement('div');h.className='optGroup';h.textContent=label;$('opts').append(h);continue}
  let b=document.createElement('button');b.textContent=label;
  if(!primary)primary=b;
  if(!$('opts').querySelector('button'))b.className='gold';
@@ -241,21 +242,23 @@ function startGame(fn){return()=>{leaveTitle();fn()}}
 function startToday(){if(titleOpen)startGame(()=>tutor.today())();else tutor.today()}
 function optionsMenu(){
  dialog('Options','Sound, rewards, lessons and more.',[
+  ['Settings'],
   ['Music & sound',()=>$('music').onclick(),'Volume and typing sounds'],
+  ['Typing pace',paceMenu,pace()+' WPM · parents & teachers'],
+  ['Letter-friendly font',()=>{setEasyFont(!easyFont);players.preferences();optionsMenu()},easyFont?'On · easier letter shapes':'Off · standard font'],
+  ['Left-handed finger guide',()=>{setGuideLeft(!guideLeft);players.preferences();optionsMenu()},guideLeft?'On · guide mirrored':'Off · standard guide'],
+  ['Adult controls',guard.adultControls,'Parent PIN'],
+  ['Destinations'],
   ['Rewards & wardrobe',()=>rewards.open(),'Treasures, hats and seasons'],
   ['Typing tutorial',()=>reset(true,0),'Start at lesson 1'],
   ['Posture & hand placement',()=>watchCoach(false),'▶ 1:03 · 9 chapters'],
   ['Lessons & routes',map,'Six routes, '+tutor.count+' lessons'],
   ...(hasSomeProgress()?[['Keycap Kingdom',()=>kingdom.open(),'Explore & create']]:[]),
-  ...(guard.classroom()?[]:[['Parent dashboard',tutor.dashboard,'Compare players']]),
   ['Builder’s Workshop',()=>workshop(),'Timed paragraphs'],
-  ['Typing pace',paceMenu,pace()+' WPM · parents & teachers'],
-  ['Letter-friendly font',()=>{setEasyFont(!easyFont);players.preferences();optionsMenu()},easyFont?'On · easier letter shapes':'Off · standard font'],
-  ['Left-handed finger guide',()=>{setGuideLeft(!guideLeft);players.preferences();optionsMenu()},guideLeft?'On · guide mirrored':'Off · standard guide'],
-  ['Change runner',crew,actors[hero]],
   ['Sibling Race',()=>race.open(),'Two players · One keyboard'],
+  ['Change runner',crew,actors[hero]],
+  ...(guard.classroom()?[]:[['Parent dashboard',tutor.dashboard,'Compare players']]),
   ...(guard.classroom()?[]:[['Delete player or saved data',()=>players.deleteList(),'Remove players or progress']]),
-  ['Adult controls',guard.adultControls,'Parent PIN'],
   ['Exit game',exitGame]
  ])
 }
@@ -300,7 +303,6 @@ function titleMenu(){
   ['▶ Play',playNote,()=>{if(fresh)watchCoach(true);else startGame(()=>tutor.today())()},'play',true],
   ['Explore',keys?'Keycap Kingdom · '+keys+' / 6 keys':'Finish your first route to explore',()=>kingdom.open(),'explore',false],
   [$('players').textContent||'Players · Player 1','',()=>$('players').onclick(),'mini',true],
-  ['Options','',optionsMenu,'mini',true],
   ['About','',aboutGame,'mini',true]
  ];
  $('titleMenu').replaceChildren();
@@ -322,8 +324,8 @@ function showTitle(){
  if($('realm').open)$('realm').close();
  music.stop();titleOpen=true;$('game').hidden=true;$('titleScreen').hidden=false;titleMenu()
 }
-function pause(){if(titleOpen)return;if(race.active)return race.pause();if($('panel').open)return;if(job)return buildPause();if(!$('panel').open)dialog('Trail paused','Your position is frozen.',[['Resume',back],['Change runner',crew],['Lessons',map],['Restart',()=>reset(training)],['Main menu',showTitle],['Exit game',exitGame]])}
-$('crew').onclick=crew;$('map').onclick=map;$('pause').onclick=pause;$('build').onclick=workshop;$('rewards').onclick=()=>rewards.open();
+function pause(){if(titleOpen)return;if(race.active)return race.pause();if($('panel').open)return;if(job)return buildPause();if(!$('panel').open)dialog('Trail paused','Your position is frozen.',[['Resume',back],['Options',optionsMenu],['Change runner',crew],['Lessons',map],['Restart',()=>reset(training)],['Main menu',showTitle],['Exit game',exitGame]])}
+$('crew').onclick=crew;$('map').onclick=map;$('options').onclick=optionsMenu;$('titleOptions').onclick=optionsMenu;$('pause').onclick=pause;$('build').onclick=workshop;$('rewards').onclick=()=>rewards.open();
 
 $('shift').onclick=()=>{if(job||training&&step===6){shiftKey=!shiftKey;ui()}};
 $('go').onclick=()=>job?build(job.i,job.limit||120):training?chapter(level):reset();

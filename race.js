@@ -337,7 +337,7 @@ const race=(()=>{
  }
  function pause(){
   if(!active||!state)return;
-  dialog('Race paused','Both runners are frozen.',[['Resume',()=>ui()],['Restart race',()=>start(config)],['New race',()=>{stop();open()}],['Main menu',()=>{stop();if(typeof showTitle==='function')showTitle()}],['Exit game',exitGame]]);
+  dialog('Race paused','Both runners are frozen.',[['Resume',()=>ui()],['Options',optionsMenu],['Restart race',()=>start(config)],['New race',()=>{stop();open()}],['Main menu',()=>{stop();if(typeof showTitle==='function')showTitle()}],['Exit game',exitGame]]);
  }
  function drawLane(r,Y,accent,index,reduced,phase){
   const s=Math.min(Math.max(u*.62,1.1),2.4),pitch=w/12;

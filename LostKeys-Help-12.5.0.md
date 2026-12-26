@@ -4,7 +4,7 @@ This is the Help for the **12.5.0** source. See [README](README.md) for developm
 
 ## Download
 
-The latest published packages are on the [12.5.0 GitHub release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.5.0). The 12.5.0 download files are:
+The latest published packages are on the [12.5.0 GitHub release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.5.0). The 12.5.0 packages were rebuilt on 2026-12-26 with the settings gear described under Start and controls. The 12.5.0 download files are:
 
 - **Windows MSI:** `Chezburber-and-the-Lost-Keys-12.5.0-win-x64.msi`
 - **Windows setup program:** `Chezburber-and-the-Lost-Keys-12.5.0-win-x64-setup.exe`
@@ -25,7 +25,7 @@ Build the standalone game with `python3 build.py`, then open `LostKeys.html` in 
 
 The desktop app starts full screen. `F11` toggles full screen and remembers the choice; `Ctrl+Q` quits. All other keys go to the game.
 
-The title page has one main door. **Play** is the big gold button. For a brand-new player it opens the guided tutorial flow with the posture and hand film as **Chapter 1 of 2**; choose **Start typing school** for chapter 2 or **Back to title**. For a returning player, **Play** continues Today’s practice and shows the next route and stage under the button (for example “Continue · Tumbling Dunes · Beginner”); it does not show WPM. **Explore** sits below Play: it is greyed with “Finish your first route to explore” until one route is complete, then becomes active and opens Keycap Kingdom. **Players**, **Options** and **About** stay as the small utility row. **About** shows the game version. Options also lists **Typing tutorial** and **Posture & hand placement**, so previous destinations remain within two clicks. The Esc pause menu has **Main menu** and **Exit game**.
+The title page has one main door. **Play** is the big gold button. For a brand-new player it opens the guided tutorial flow with the posture and hand film as **Chapter 1 of 2**; choose **Start typing school** for chapter 2 or **Back to title**. For a returning player, **Play** continues Today’s practice and shows the next route and stage under the button (for example “Continue · Tumbling Dunes · Beginner”); it does not show WPM. **Explore** sits below Play: it is greyed with “Finish your first route to explore” until one route is complete, then becomes active and opens Keycap Kingdom. **Players** and **About** stay as the small utility row, and the gear in the title panel corner opens **Options**. The same gear sits in the game header between ♫ and pause, and the pause dialog (Esc) also lists **Options**, **Main menu** and **Exit game**. On wide screens the gear shows an **Options** label; below 640px it is icon-only, with a tooltip and `aria-label="Options"`. Opening Options during a run freezes the trail clock like pause, and Esc closes it. No new keyboard shortcut was added. **About** shows the game version. Options also lists **Typing tutorial** and **Posture & hand placement**, so previous destinations remain within two clicks.
 
 Read the text across the top of the screen. The gold block is the next keystroke; press Space when the gold highlight is blank. Each correct keystroke moves the runner one tile. At five characters per word, the scrolling rate is WPM / 12 tiles per second. Four tiles of initial lead give eight seconds at 6 WPM. Incorrect taps cost time and accuracy. On-screen keys and touch input are aids; a physical keyboard is required.
 
@@ -60,7 +60,7 @@ After earning all twelve core stars, use **Print certificate**. When a whole sta
 
 ## Sibling Race
 
-Choose **Sibling Race** in title Options, the Lessons map or pause Options. It is labelled “Two players · One keyboard”. Two runners share one keyboard and one passage, each in their own lane with the same lead and scroll rules as Adventure.
+Choose **Sibling Race** in **Options** (title gear, header gear or pause) or the Lessons map. It is labelled “Two players · One keyboard”. Two runners share one keyboard and one passage, each in their own lane with the same lead and scroll rules as Adventure.
 
 - The left racer types left-half keys (F-side: Q A Z W S X E D C R F V T G B). The right racer types right-half keys (J-side: Y H N U J M I K O L P and the right-hand punctuation keys). Spaces and other neutral keys do nothing.
 - Each racer types the letters of the shared passage that belong to their half. All three race passages have equal left and right key counts. A key counts only on its own half: a wrong-half key does nothing at all, so reaching across cannot cheat or grief. A wrong own-half key only resets that racer’s streak and lowers their accuracy; it costs no ground.
@@ -71,7 +71,7 @@ Choose **Sibling Race** in title Options, the Lessons map or pause Options. It i
 
 ## Options and accessibility
 
-Title **Options** holds Music & sound, Rewards & wardrobe, Typing tutorial, Posture & hand placement, Lessons & routes, Parent dashboard, Builder’s Workshop, Typing pace, Letter-friendly font, Left-handed finger guide, Change runner, Sibling Race, Delete player or saved data, Adult controls and Exit game.
+Open **Options** from the gear in the title panel corner, the gear in the game header between ♫ and pause, or **Options** in the pause dialog. It is grouped with **Settings** first (Music & sound, Typing pace, Letter-friendly font, Left-handed finger guide, Adult controls), then **Destinations** (Rewards & wardrobe, Typing tutorial, Posture & hand placement, Lessons & routes, Keycap Kingdom when available, Builder’s Workshop, Sibling Race, Change runner, Parent dashboard, Delete player or saved data, Exit game).
 
 - **Typing pace**: manual starting pace for parents and teachers (6, 12, 18, 24, 36 or 48 WPM). The play screen no longer shows a speed select. Pace suggestions appear automatically as the first focused result button after clean wins or repeated losses: **Use suggested pace · <speed> WPM**. Accepting it sets and saves the new pace and restarts the activity. If a save from an earlier 12.5.0 build holds a broken pace, the game resets the pace to 6 WPM, saves that value and shows a one-time **Typing pace reset** note with a shortcut to **Typing pace**. Players who picked a faster pace before the fix must pick their pace again.
 - **Letter-friendly font**: per-profile option that turns on `body.easyread`, a local dyslexia-friendly font stack (Atkinson Hyperlegible, OpenDyslexic, Lexend, Verdana, Tahoma — no network fonts), and wider letter and word spacing in reading texts, hints, dialogs and reports. Off by default.
@@ -85,7 +85,7 @@ The first time you open **Parent dashboard** or **Delete player or saved data**,
 
 The PIN protects Parent dashboard, reports for another player (read only), **Delete player or saved data**, resetting Player 1 and **Erase everything**. Erase everything keeps the PIN and Classroom edition setting. Unlocked owner access lasts 5 minutes.
 
-**Adult controls** in title Options stays behind the PIN. It opens the Parent dashboard or delete list without asking again and switches **Classroom edition** on or off. Classroom edition is off by default and is saved in `lostkeys.classroom.1`.
+**Adult controls** in **Options** (title gear, header gear or pause) stays behind the PIN. It opens the Parent dashboard or delete list without asking again and switches **Classroom edition** on or off. Classroom edition is off by default and is saved in `lostkeys.classroom.1`.
 
 When Classroom edition is on, student-facing Options, Players, Lessons map and Practice menu entries hide **Parent dashboard** and **Delete player or saved data**. Direct calls to those functions still ask for the PIN. The toggle and Classroom text stay behind the PIN. This is the local device boundary only; a hosted classroom edition with teacher accounts and a class server is not included.
 

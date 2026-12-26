@@ -1,6 +1,6 @@
 # Chezburber and the Lost Keys screenshots
 
-Gallery from **Chezburber and the Lost Keys 12.5.0** and **12.0.0** test builds using sample profiles and fictional test data. No private player names, real save files, PINs or personal information were used. The sample certificate uses the name **Alex**. The 12.5.0 images were captured on the rebuilt 12.5.0 build; the `docs/screenshots/12.4.0/` folder stays for history.
+Gallery from **Chezburber and the Lost Keys 12.5.0** and **12.0.0** test builds using sample profiles and fictional test data. No private player names, real save files, PINs or personal information were used. The sample certificate uses the name **Alex**. The 12.5.0 images were captured on the rebuilt 12.5.0 build before the 2026-12-24 Options gear and grouped Options change; the `docs/screenshots/12.4.0/` folder stays for history. The current Help and FEATURES describe the gear in the title panel corner and game header, the pause **Options** entry and the grouped Options list.
 
 [Full feature list](FEATURES.md) · [Current Help](LostKeys-Help-12.5.0.md) · [README](README.md)
 
@@ -88,7 +88,7 @@ Click an image to open its full-size PNG. Desktop captures show the working inte
 
 ## 01 — Title screen
 
-The title page with Play now, Typing tutorial, Watch video, Explore, Players, Options and About.
+The historical 12.0.0 title page with Play now, Typing tutorial, Watch video, Explore, Players, Options and About. Current builds use the title corner gear for Options.
 
 ![Chezburber and the Lost Keys: title screen](docs/screenshots/12.0.0/01-title-screen.png)
 
