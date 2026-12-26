@@ -209,7 +209,11 @@ async function main(){
   entry.ws.close();entry=null;
   // Restart on the same profile: PIN, classroom mode and player stats persist.
   const port2=await freePort();l=launch(exe,port2,config);
-  entry=await connect(port2,l.child,l.getErr);await sleep(300);
+  entry=await connect(port2,l.child,l.getErr);
+  for(let i=0;i<100;i++){
+   await sleep(100);
+   try{if(await entry.run('document.readyState==="complete" && typeof guard!=="undefined" && typeof players!=="undefined" && typeof tutor!=="undefined" && typeof showTitle==="function" && typeof optionsMenu==="function"'))break;}catch{}
+  }
   assert.equal(await entry.run('guard.classroom()'),true,'classroom setting persists across restart');
   assert.equal(await entry.run('JSON.parse(localStorage.getItem("lostkeys.parent.pin.1")).hash.length'),64,'PIN persists across restart');
   await entry.run('showTitle();optionsMenu()');await clickText(entry.run,'Adult controls');
