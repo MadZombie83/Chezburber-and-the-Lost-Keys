@@ -96,6 +96,10 @@ async function main(){
  const port=await freePort();let l=launch(exe,port,config),entry;
  try{
   entry=await connect(port,l.child,l.getErr);
+  for(let i=0;i<100;i++){
+   await sleep(100);
+   try{if(await entry.run('document.readyState==="complete" && typeof titleOpen!=="undefined" && typeof optionsMenu==="function" && typeof showTitle==="function" && typeof guard!=="undefined" && typeof players!=="undefined" && typeof tutor!=="undefined"'))break;}catch{}
+  }
   await entry.run('document.fonts&&document.fonts.ready');
   await sleep(300);
   assert.equal(await entry.run('location.protocol'),'file:');
