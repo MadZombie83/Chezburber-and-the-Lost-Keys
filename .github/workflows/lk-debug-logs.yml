@@ -16,7 +16,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api repos/MadZombie83/Chezburber-and-the-Lost-Keys/actions/jobs/160460642188/logs > "$RUNNER_TEMP/job.zip"
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/MadZombie83/Chezburber-and-the-Lost-Keys/actions/jobs/160460642188/logs" -o "$RUNNER_TEMP/job.zip"
           unzip -o "$RUNNER_TEMP/job.zip" -d "$RUNNER_TEMP/log" >/dev/null
           F=$(ls "$RUNNER_TEMP/log"/*Check* 2>/dev/null | head -1 || true)
           echo "FAILED_STEP_FILE=$F"
