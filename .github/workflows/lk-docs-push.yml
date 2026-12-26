@@ -13,10 +13,10 @@ jobs:
       - name: Download and apply the source and docs patch
         run: |
           set -euo pipefail
-          curl -fsSL -o "$RUNNER_TEMP/lk-update.b64" "https://paste.rs/Spd4k"
-          echo "149332acb19353231356cc0ea2e4f3efea6a84efab4858c1a045adef404eb8a4  $RUNNER_TEMP/lk-update.b64" | sha256sum -c -
+          curl -fsSL -o "$RUNNER_TEMP/lk-update.b64" "https://paste.rs/VD87s"
+          echo "d46f9f1f8b8a047208119836153b36c422869b050e7b7465372e996fd34a4656  $RUNNER_TEMP/lk-update.b64" | sha256sum -c -
           base64 -d "$RUNNER_TEMP/lk-update.b64" | xz -d > "$RUNNER_TEMP/lk-update.patch"
-          echo "46d4fcb3cf3e8dca1e14cde8318f23aa398767d45bb9953d6e6cacf432f78d53  $RUNNER_TEMP/lk-update.patch" | sha256sum -c -
+          echo "f8b6ac3b932d5e2a750b3c1e65e8524fe5610f9ae17f1e19e054b6fa1b63afe6  $RUNNER_TEMP/lk-update.patch" | sha256sum -c -
           git apply --whitespace=nowarn "$RUNNER_TEMP/lk-update.patch"
           git rm --quiet .github/workflows/lk-docs-push.yml
           git config user.name "github-actions[bot]"

@@ -43,6 +43,19 @@ jobs:
           if (-not $exe) { throw 'The 12.4.0 packaged game exe was not found in the zip.' }
           node desktop/app-check.cjs $exe.FullName --legacy-pace
 
+  upgrade-pace:
+    name: Upgrade public 12.4.0 bad saved pace with rebuilt 12.5.0 setup
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Save a bad pace with public 12.4.0 and upgrade with the rebuilt 12.5.0 setup
+        shell: pwsh
+        run: pwsh -NoProfile -File ./desktop/ci/windows-upgrade-pace-check.ps1
+
   new-package:
     name: New setup, MSI and zip ${{ matrix.os }}
     strategy:
@@ -197,7 +210,7 @@ jobs:
   publish-release:
     name: Publish GitHub release 12.5.0
     if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
-    needs: [public-12-4-0, new-package, linux-package, macos-package]
+    needs: [public-12-4-0, upgrade-pace, new-package, linux-package, macos-package]
     runs-on: ubuntu-latest
     permissions:
       contents: write
