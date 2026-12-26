@@ -23,7 +23,7 @@ The latest published packages are on the [12.5.0 GitHub release](https://github.
 - **macOS universal zip:** `Chezburber-and-the-Lost-Keys-12.5.0-mac-universal.zip`
 - **Checksums:** `SHA256SUMS.txt` covers all the files above. The release files match this checksum file.
 
-The 12.5.0 packages were rebuilt on 2026-12-26. They include the settings gear in the title panel corner and game header, the pause **Options** entry, grouped Options and header layout fixes. Player saves stay.
+The 12.5.0 packages were rebuilt on 2026-12-26. They include the settings gear in the title panel corner and game header, the pause **Options** entry, grouped Options and header layout fixes. Player saves stay. The published release files come from workflow run `51896598794` and match `SHA256SUMS.txt`.
 
 The MSI uses Windows Installer rollback on a failed install. The setup backs up the current installation before an upgrade and restores the old files, shortcuts and uninstall entry if the new version fails. If a restore step also fails, setup keeps the restored files or the backup for recovery, exits with code 2 and does not report that the previous version was restored. Both installers keep player saves on uninstall. The Windows packages are checked on real Windows runners. The Linux AppImage, Flatpak bundle and Debian package are checked on an Ubuntu runner. The macOS universal DMG and zip are checked on a macOS runner. Linux AppImage and unpacked packages for 12.4.0 remain on the [12.4.0 release](https://github.com/MadZombie83/Chezburber-and-the-Lost-Keys/releases/tag/12.4.0).
 

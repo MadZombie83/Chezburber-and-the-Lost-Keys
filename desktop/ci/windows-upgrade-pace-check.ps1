@@ -17,7 +17,7 @@ if ($zipHash -ne '4abaca864e949b2f6f561d86659e48905f216ffbd0b93c31734326a5158c14
 }
 Invoke-WebRequest -Uri "${release}/12.5.0/Chezburber-and-the-Lost-Keys-12.5.0-win-x64-setup.exe" -OutFile $setup
 $setupHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $setup).Hash.ToLowerInvariant()
-if ($setupHash -ne '19dc56a459b91e41804451973cf836058a5064e41eb8f73e72caf6b3fb755a2e') {
+if ($setupHash -ne 'd621c207a469cf94c284f4615ad571efbade149c29a1ff1aec2640bf776bafc0') {
   throw "12.5.0 setup hash mismatch: $setupHash"
 }
 
